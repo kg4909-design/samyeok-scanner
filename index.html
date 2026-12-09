@@ -392,6 +392,77 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
 @media (max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.detail{position:static}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls>section:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:900px){.acct-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.steps3{grid-template-columns:minmax(0,1fr)}.guide .twoway{grid-template-columns:minmax(0,1fr)}.guide{padding:16px}.controls{grid-template-columns:minmax(0,1fr)}.controls>section+section{border-left:0;border-top:1px solid var(--line)}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== 2026-12 가독성 개편: 부드러운 표면 · 큰 글자 · 한눈에 보이는 탭 ===== */
+:root{--bg:#f3f5f8;--line:#e2e7ee;--soft:#f6f8fb;--muted:#566173;--shadow:0 1px 2px rgba(20,32,52,.04),0 4px 14px rgba(20,32,52,.05);--r:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e131a;--line:#273140;--soft:#1b232e;--muted:#9aa6b7;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--bg:#0e131a;--line:#273140;--soft:#1b232e;--muted:#9aa6b7;--shadow:0 1px 2px rgba(0,0,0,.3)}
+body{font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.panel{border-radius:var(--r);border-color:var(--line);box-shadow:var(--shadow)}
+.label{font-size:12.5px;letter-spacing:.01em;text-transform:none;color:var(--muted);font-weight:700}
+button,.btn{border-radius:10px;padding:8px 14px}
+input[type=number],input[type=text],input[type=date],input[type=month],select,textarea{border-radius:9px;padding:8px 10px;background:var(--panel)}
+.steps3{display:none!important}
+header.top{align-items:center}
+h1{font-size:22px}
+/* 설정 · 시세: 한 줄로 접기 */
+details.setup{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+details.setup>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:12px 16px;font-size:13.5px}
+details.setup>summary::-webkit-details-marker{display:none}
+details.setup>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+details.setup[open]>summary::before{transform:rotate(45deg)}
+details.setup .su-t{font-weight:700}
+details.setup .su-s{color:var(--muted);font-size:12.5px}
+details.setup .setup-in{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+details.setup .setup-in>.panel{box-shadow:none}
+/* 탭: 알약 모양, 휴대폰에서는 한눈에 다 보이도록 줄바꿈 */
+.tabs{border-bottom:0;gap:6px;flex-wrap:wrap;background:var(--bg);padding:2px 0}
+.tabs button{border:1px solid transparent;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--muted);background:transparent}
+.tabs button:hover{background:var(--panel);border-color:var(--line)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.tabs button[aria-selected="true"] .cnt{background:var(--accent-ink);color:var(--accent)}
+@media (max-width:760px){
+  body{font-size:15px}
+  .wrap{gap:12px;padding-block:14px 40px}
+  h1{font-size:20px}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:4px;padding:6px 0}
+  .tabs button{padding:9px 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px}
+  .status{font-size:12px}
+}
+@media (max-width:360px){.tabs button{font-size:12px}}
+/* 오늘 할 일 · 요약 */
+.todo{padding:16px 18px;gap:12px}
+.todo h3{font-size:17px}
+.todo .td-b>b{font-size:15px}
+.todo .td-n{width:26px;height:26px}
+.summary{gap:10px}
+.summary .stat{padding:10px 14px}
+.summary .stat b{font-size:20px}
+@media (max-width:760px){.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.summary .stat{padding:9px 12px}.summary .stat b{font-size:18px}.summary .stat .st-l{font-size:12.5px}.summary .stat span:last-child{font-size:11.5px}}
+/* 표 */
+th{font-size:12px;letter-spacing:.01em}
+td{border-bottom-color:var(--line)}
+table.list td{padding:12px 10px}
+@media (max-width:760px){.stk tr{padding:12px 16px;gap:8px 14px}.stk td::before{font-size:11.5px;margin-bottom:1px}}
+/* 조건 목록: 휴대폰에서 값이 글자를 밀어내지 않게 */
+@media (max-width:760px){.cond{grid-template-columns:24px minmax(0,1fr)}.cond .v{grid-column:2;text-align:left;white-space:normal;overflow-wrap:anywhere}}
+/* 카드 · 알림 */
+.poscard{padding:16px 18px}
+.alert{border-radius:10px;padding:10px 14px;font-size:14px}
+.lvgrid>div{border-radius:10px;padding:10px 12px}
+.bthead p{font-size:13.5px;line-height:1.65}
+.verdict{font-size:12.5px;padding:3px 10px}
+.verdict.big{font-size:14px;padding:5px 14px}
+.verdict.ok{background:var(--accent-soft);color:var(--accent)}
+.verdict.tp{background:var(--accent);color:var(--accent-ink)}
+.verdict.time{background:var(--warn-soft);color:var(--warn)}
+.verdict.no{background:var(--bad-soft);color:var(--up)}
+.owntodo{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.owntodo .ot-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 12px;background:var(--soft);border-radius:10px;font-size:14px}
+.owntodo .linkbtn{align-self:flex-start;font-size:13px}
+details.why summary{font-size:13px}
+.guide{font-size:15px}
+.note{line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -416,6 +487,8 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
     <li><b>주문 넣기</b><span>살 수량·손절가·익절가를 증권사 감시주문에 그대로</span></li>
   </ol>
 
+  <details class="setup sigonly" id="setupBox"><summary><span class="su-t">설정 · 시세</span><span class="su-s" id="setupSum"></span></summary>
+  <div class="setup-in">
   <div class="panel local sigonly" id="localPanel" hidden>
     <div class="localin">
       <div class="label">시세 받기 · PC 프로그램</div>
@@ -494,6 +567,7 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
       </div>
     </details>
   </div>
+  </div></details>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabSig" data-goto="sig" aria-selected="true">오늘 살 종목</button>
@@ -501,9 +575,9 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
     <button type="button" role="tab" id="tabP" data-goto="p" aria-selected="false">SOXL P</button>
     <button type="button" role="tab" id="tabRp" data-goto="rp" aria-selected="false">되돌려보기</button>
     <button type="button" role="tab" id="tabNet" data-goto="net" aria-selected="false">순자산</button>
-    <button type="button" role="tab" id="tabLab" data-goto="lab" aria-selected="false">고수 전략 검증</button>
+    <button type="button" role="tab" id="tabLab" data-goto="lab" aria-selected="false">고수 전략</button>
     <button type="button" role="tab" id="tabBt" data-goto="bt" aria-selected="false" hidden>전략 검증</button>
-    <button type="button" role="tab" id="tabGuide" data-goto="guide" aria-selected="false">사용법 · 설치</button>
+    <button type="button" role="tab" id="tabGuide" data-goto="guide" aria-selected="false">사용법</button>
   </div>
 
   <div class="bkbanner" id="bkBanner" hidden></div>
@@ -551,6 +625,12 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
   </div>
 
   <div id="viewPos" class="bt" hidden>
+    <div class="panel" id="ownPanel">
+      <div class="bthead"><div><div class="label">⓪ 오래 들고 있는 종목 점검 · 전략 밖에서 산 종목</div><p>추천받아 샀거나 오래전에 사서 지금 어디쯤인지 모르는 종목을 넣으면, 계속 들고 갈지·일부 익절할지·정리할지와 <b>최종 청산선</b>을 매일 종가로 다시 계산합니다. 시세가 있는 종목(국장 시총 상위 300 · 미장 S&amp;P 500)만 계산됩니다.</p></div>
+        <button type="button" id="ownAddBtn" class="primary">종목 넣기</button></div>
+      <div id="ownForm" class="posform" hidden></div>
+      <div id="ownList" class="poslist"></div>
+    </div>
     <div class="rulebanner" id="ruleBanner"></div>
     <div class="panel" id="syncPanel" hidden>
       <div class="bthead"><div><div class="label">여러 기기 기록 연동 · GitHub 비공개 저장소</div><p id="syncStatus"></p></div><button type="button" id="syncToggle">연결하기</button></div>
@@ -935,6 +1015,30 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
   <li><b>정확도:</b> 사이클 시작 줄·깊은 매수 줄·수량은 30~33차와 0.1% 안팎으로 맞고, 다음 날 체결 여부는 58줄 모두 같았습니다. 얕은 매수 줄·매도 줄·손실 매도가 시작된 뒤의 깊은 줄은 <b>근사</b>로 표시됩니다(최대 1~3% 차이). 미국 휴장일은 2027년까지 주요 날만 반영했습니다.</li>
   <li>"누적 실현수익"은 중계표처럼 실현분만 더한 값입니다. 실제 계좌 상태는 "실제 평가(잔금+보유×종가)"를 보세요. 레버리지 3배 ETF라 하락장에서는 큰 평가손실을 오래 안고 갈 수 있습니다.</li>
 </ul>
+<h2>오래 들고 있는 종목: 계속 들고 갈까, 팔까?</h2>
+<p>추천받아 샀거나 오래전에 사서 지금 어디쯤인지 모르는 종목은 [매매일지] 맨 위 <b>⓪ 오래 들고 있는 종목 점검</b>에 종목·산 가격을 넣으면 매일 종가로 판정합니다. [오늘 할 일] ①에도 한 줄씩 나옵니다.</p>
+<h3>원칙: 목표가가 아니라 "추세가 꺾이면" 판다</h3>
+<ol>
+<li><b>최종 청산선 = 고점 종가 × 0.75.</b> 종가가 이 아래로 마감하면 정리합니다. 고점이 높아지면 청산선도 따라 올라갑니다(내려가지는 않음).</li>
+<li><b>200일선 아래 + 200일선도 하락</b>이면 장기 하락 추세 → 정리 검토 (손실 중인 종목에도 해당).</li>
+<li><b>200일선의 2.2배 이상</b>으로 벌어지면 과열 → 1/3~1/2 일부 익절, 남은 수량은 종가가 20일선(또는 고점−25% 중 높은 값) 아래면 정리.</li>
+<li>1.7~2.2배는 과열 주의(추가 매수 금지), 50일선 아래는 주의(추가 매수 금지).</li>
+</ol>
+<h3>왜 이 규칙인가 (이 앱 데이터로 검증)</h3>
+<p>국장 300 · 미장 500종목 5년 일봉에서 "샀는데 +50%가 된 시점"부터 1년을 따라간 결과(국장 1,547건 · 미장 2,508건)입니다.</p>
+<table class="list"><thead><tr><th>청산 방법</th><th class="r">국장 평균 · 중앙</th><th class="r">미장 평균 · 중앙</th></tr></thead><tbody>
+<tr><td>계속 보유(1년)</td><td class="r">+57.0% · +19.4%</td><td class="r">+29.5% · +13.2%</td></tr>
+<tr><td>200일선 이탈 시 매도</td><td class="r">+41.4% · −0.6%</td><td class="r">+17.9% · −4.2%</td></tr>
+<tr><td>고점 −25%</td><td class="r">+23.4% · −2.3%</td><td class="r">+16.9% · +3.2%</td></tr>
+<tr><td>고점 −15%</td><td class="r">+6.1% · −6.5%</td><td class="r">+5.6% · −3.9%</td></tr>
+<tr><td>50일선 이탈</td><td class="r">+8.1% · −6.8%</td><td class="r">+3.4% · −3.0%</td></tr>
+<tr><td>20일선 이탈</td><td class="r">+6.3% · −4.7%</td><td class="r">+0.8% · −1.7%</td></tr>
+</tbody></table>
+<ul>
+<li><b>촘촘한 청산(20일선·고점−15%·50일선)은 크게 오를 종목을 일찍 잘랐습니다</b>(중앙값이 손실). 오래 들고 있는 수익 종목에는 느슨한 선이 맞습니다.</li>
+<li>다만 국장에서 <b>200일선의 2.2배 이상</b> 벌어진 날 이후 120거래일은 중앙값 −15%, 손실 확률 64%, 중간에 최대 −35%까지 빠지는 것이 보통이었습니다(195건). 오닐·IBD도 200일선보다 70~100% 이상 벌어지면 클라이맥스 천장을 의심하라고 합니다. 그래서 과열일 때만 일부를 미리 팝니다.</li>
+</ul>
+<div class="caution">한계: 검증한 종목은 "지금" 시총 상위·S&amp;P 500에 남아 있는 종목이라, 오른 뒤 망해서 빠진 종목이 없습니다(생존 편향). 그래서 "계속 보유"가 실제보다 좋아 보입니다. 끝까지 들고 가기보다 청산선을 지키는 쪽을 기본으로 둔 이유입니다. 과거 결과가 미래를 보장하지 않습니다.</div>
 <h2>여러 기기에서 같은 기록 쓰기</h2>
 <ul>
   <li>위 "기록 저장소 연결"을 각 기기에서 한 번씩 하면, 집에서 저장하거나 체결 처리한 종목이 회사 PC나 휴대폰에도 그대로 보입니다. 반대도 마찬가지입니다.</li>
@@ -2077,6 +2181,13 @@ const DEMO = (() => {
     return { nm, how, qty: fmtQ(p.qty, p.frac) + '주', sl: P(p.sl), exit: Sx.exitText ? Sx.exitText + '하면 다음 날 시가 매도' : '',
       text: '[' + (m === 'KR' ? '국장' : '미장') + ' ' + r.rank + '순위] ' + nm + ' — 다음 거래일 ' + how + ' · ' + fmtQ(p.qty, p.frac) + '주 · 체결되면 손절 감시주문 ' + P(p.sl) + (p.breakeven ? ' · +' + Math.round((p.breakeven - 1) * 100) + '% 오르면 손절가를 산 가격으로' : '') + (Sx.exitText ? ' · ' + Sx.exitText + '하면 다음 날 시가 매도' : '') + ' · 익절 목표 없음' };
   }
+  function ownTodo() {
+    const it = (state.own && state.own.items) || []; if (!it.length) return '';
+    return '<div class="owntodo"><div class="label" style="margin-top:8px">오래 들고 있는 종목</div>' + it.map(o => { const r = ownCheck(o), m = o.market;
+      if (r.none) return '<div class="ot-row"><b>' + esc(o.name || o.symbol) + '</b><span class="note">시세 없음</span></div>';
+      return '<div class="ot-row" data-cur="' + m + '"><b>' + esc(r.name) + '</b><span class="verdict ' + r.cls + '">' + r.v + '</span><span class="num">' + fmtP(r.C, m) + (r.ret != null ? ' <span class="' + (r.ret >= 0 ? 'c-up' : 'c-down') + '">' + (r.ret >= 0 ? '+' : '') + fmtN(r.ret * 100, 1) + '%</span>' : '') + '</span><span class="note">청산선 <b class="c-down num">' + fmtP(r.trail, m) + '</b></span></div>'; }).join('') +
+      '<button type="button" class="linkbtn" data-goto="pos">자세히 · 종목 넣기</button></div>';
+  }
   function renderTodo() {
     const el = $('todo'); if (!el) return;
     const hold = state.trades.filter(t => t.status === 'open'), pend = state.trades.filter(t => t.status === 'planned');
@@ -2086,9 +2197,9 @@ const DEMO = (() => {
     const item = (n, cls, title, body) => '<div class="td-i"><span class="td-n ' + cls + '">' + n + '</span><div class="td-b"><b>' + title + '</b><br>' + body + '</div></div>';
     let h = '<h3>오늘 할 일<span class="note">' + Object.entries(state.latest || {}).map(([m, d]) => (m === 'KR' ? '국장 ' : '미장 ') + d).join(' · ') + ' 종가 기준' + day + '</span></h3>';
     h += item(1, act.length ? 'act' : '', '보유 종목 점검',
-      !hold.length ? '보유 중인 종목이 없습니다.'
+      !hold.length ? (state.own.items.length ? '전략으로 산 보유 종목은 없습니다.' : '보유 중인 종목이 없습니다. <button type="button" class="linkbtn" data-goto="pos">오래 들고 있는 종목 넣기</button>')
         : act.length ? '<b class="c-up">팔 차례 ' + act.length + '종목: ' + act.map(esc).join(', ') + '</b> · 보유 ' + hold.length + '종목 <button type="button" class="linkbtn" data-goto="pos">매매일지에서 확인</button>'
-        : '보유 ' + hold.length + '종목 모두 할 일 없음. 손절 감시주문만 그대로 두세요. <button type="button" class="linkbtn" data-goto="pos">매매일지</button>') + holdTable(hold);
+        : '보유 ' + hold.length + '종목 모두 할 일 없음. 손절 감시주문만 그대로 두세요. <button type="button" class="linkbtn" data-goto="pos">매매일지</button>') + holdTable(hold) + ownTodo();
     h += item(2, pend.length ? 'act' : '', '어제 예약한 주문 체결 확인',
       pend.length ? '예약 ' + pend.length + '건이 체결됐는지 매매일지에 적어 주세요. <button type="button" class="linkbtn" data-goto="pos">체결 입력</button>' : '확인할 예약 주문이 없습니다.');
     const sl = state.slots || {}, lines = [];
@@ -2229,6 +2340,8 @@ const DEMO = (() => {
     h += '<br>동시 보유 최대 <b>' + maxPos() + '종목</b> · 6연속 손절 시 운용 자산 약 <b>−' + fmtN((1 - Math.pow(1 - rp / 100, 6)) * 100, 1) + '%</b>';
     h += '<br>총 운용 자산 <b>' + won(k + u) + '</b>' + (state.autoSeedFrom ? ' <span class="tag live">순자산 탭 ' + state.autoSeedFrom + ' 투자 계좌 잔액 자동 반영</span>' : '');
     $('fundSum').innerHTML = h;
+    let mt = null; try { mt = pages.meta; } catch {}
+    $('setupSum').innerHTML = '국장 ' + (k ? korWon(k) : '0원') + ' · 미장 ' + (u ? korWon(u) : '0원') + ' · 1회 손실 ' + rp + '%' + (mt && mt.KR && mt.KR.generated ? ' · 시세 ' + mt.KR.generated.slice(5, 16).replace('-', '/') : '');
   }
   function filtered() {
     const q = state.q.trim().toLowerCase();
@@ -2809,8 +2922,102 @@ const DEMO = (() => {
   function lvBox(m, rows) {
     return '<div class="lvgrid" data-cur="' + m + '">' + rows.map(([k, v, sub, c]) => '<div class="' + (c || '') + '"><span>' + k + '</span><b' + (/[가-힣]{3,}/.test(String(v).replace(/<[^>]+>/g, '')) ? ' class="txt"' : '') + '>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>').join('') + '</div>';
   }
+  // ---------- 전략 밖 보유 종목 점검 (오래 들고 있는 수익·손실 종목) ----------
+  // 근거: 이 앱 데이터 백테스트(+50% 도달 종목 1,547건·2,508건)에서 20일선·고점-15%·3ATR 같은 촘촘한 청산은 큰 수익을 일찍 잘랐고(중앙값 손실),
+  // 고점 -25% · 200일선 같은 느슨한 청산이 덜 잘랐음. 국장에서 200일선의 2.2배 이상 벌어진 뒤 120거래일 중앙값 −15% · 손실확률 64% (오닐/IBD 클라이맥스 기준 70~100%도 같은 방향).
+  state.own = (store.get('own', null) || { updatedAt: '', items: [] });
+  if (!Array.isArray(state.own.items)) state.own = { updatedAt: '', items: [] };
+  let ownChain = Promise.resolve();
+  function saveOwn() {
+    state.own.updatedAt = new Date().toISOString(); store.set('own', state.own);
+    ownChain = ownChain.then(async () => {
+      if (backend() !== 'github') return;
+      for (let i = 0; i < 3; i++) { try { const cur = await ghRead('own.json'); if (cur.data && String(cur.data.updatedAt || '') > state.own.updatedAt) { state.own = cur.data; store.set('own', state.own); return; } await ghWrite('own.json', state.own, cur.sha, '보유 종목 점검 업데이트'); return; }
+        catch (e) { if ((e.status === 409 || e.status === 422) && i < 2) continue; toast('보유 종목 점검을 GitHub에 저장하지 못했습니다 (이 기기에는 저장됨)'); return; } }
+    }).catch(() => {});
+    return ownChain;
+  }
+  async function loadOwn() {
+    if (backend() !== 'github') return false;
+    let r = null; try { r = (await ghRead('own.json')).data; } catch {}
+    if (r && Array.isArray(r.items) && String(r.updatedAt || '') > String(state.own.updatedAt || '')) { state.own = r; store.set('own', state.own); return true; }
+    if (state.own.items.length && (!r || String(r.updatedAt || '') < String(state.own.updatedAt || ''))) saveOwn();
+    return false;
+  }
+  function ownCheck(o) {
+    const st = findStock(o); if (!st || st.bars.length < 210) return { none: true };
+    const b = st.bars, n = b.length, c = b.map(x => x[4]), C = c[n - 1], m = o.market;
+    const ma = (k, i = n - 1) => { let s = 0; for (let j = i - k + 1; j <= i; j++) s += c[j]; return s / k; };
+    const m20 = ma(20), m50 = ma(50), m150 = ma(150), m200 = ma(200), m200p = ma(200, n - 22);
+    let i0 = n - 250; for (let j = n - 1; j > 0 && j > n - 250; j--) if (c[j] / c[j - 1] < 0.55 || c[j] / c[j - 1] > 1.8) { i0 = j; break; }   // 액면분할 등 가격 단절 이후만
+    if (o.date) { const k = b.findIndex(x => x[0] >= o.date); if (k >= 0 && k > i0) i0 = k; } i0 = Math.max(0, i0);
+    let pk = 0, pkD = ''; for (let j = i0; j < n; j++) if (c[j] >= pk) { pk = c[j]; pkD = b[j][0]; }
+    const hi52 = Math.max(...b.slice(-250).map(x => x[2])), lo52 = Math.min(...b.slice(-250).map(x => x[3]));
+    const F = ENGINE.floorPx(m, pk * 0.75), ext = C / m200, ret = o.buy > 0 ? C / o.buy - 1 : null;
+    const tt = [['주가 > 50·150·200일선', C > m50 && C > m150 && C > m200], ['50 > 150 > 200일선', m50 > m150 && m150 > m200], ['200일선이 한 달 전보다 위', m200 > m200p], ['52주 고가의 75% 이상', C >= hi52 * 0.75], ['52주 저가보다 30% 이상 위', C >= lo52 * 1.3]];
+    const ttOk = tt.filter(x => x[1]).length;
+    const P = v => fmtP(v, m);
+    let v, cls, todo, trail = F;
+    if (C <= F) { v = '정리'; cls = 'no'; todo = '고점 종가(' + P(pk) + ', ' + pkD.slice(5).replace('-', '/') + ')보다 25% 넘게 빠졌습니다. 추세가 꺾인 것으로 보고 다음 거래일에 정리하세요.'; }
+    else if (C < m200 && m200 < m200p) { v = '정리 검토'; cls = 'no'; todo = '200일선(' + P(m200) + ') 아래이고 200일선도 내려가는 장기 하락 추세입니다. 반등을 기다리기보다 정리하고 그 돈을 추세가 살아 있는 종목에 쓰는 편이 원칙에 맞습니다.'; }
+    else if (ext >= 2.2) { trail = ENGINE.floorPx(m, Math.max(F, m20)); v = '일부 익절'; cls = 'tp'; todo = '200일선보다 +' + fmtN((ext - 1) * 100, 0) + '% 높습니다(2.2배 이상 = 과열). 1/3~1/2을 오르는 날에 나눠 팔아 수익을 확정하고, 남은 수량은 <b>종가가 ' + P(trail) + ' 아래로 마감하면</b>(20일선·고점−25% 중 높은 값) 정리하세요.'; }
+    else if (ext >= 1.7) { v = '과열 주의'; cls = 'time'; todo = '200일선보다 +' + fmtN((ext - 1) * 100, 0) + '% — 과열에 가까워 추가 매수는 하지 마세요. 들고 가되 <b>종가가 ' + P(F) + ' 아래</b>면 정리, 주가가 ' + P(m200 * 2.2) + '(200일선의 2.2배)를 넘으면 일부 익절하세요.'; }
+    else if (C < m50 || C < m200) { v = '주의'; cls = 'time'; todo = (C < m50 ? '50일선(' + P(m50) + ') 아래로 내려왔습니다.' : '200일선 아래지만 200일선은 아직 오르는 중입니다.') + ' 추가 매수는 하지 말고, <b>종가가 ' + P(F) + ' 아래</b>면 정리하세요.'; }
+    else { v = '계속 보유'; cls = 'ok'; todo = '추세가 살아 있습니다(트렌드 템플릿 ' + ttOk + '/5). 목표가를 정해 미리 팔기보다 들고 가고, <b>종가가 ' + P(F) + '(고점 종가 −25%) 아래로 마감하면</b> 정리하세요. 청산선은 고점이 높아질 때마다 따라 올라갑니다.'; }
+    return { st, C, date: b[n - 1][0], m20, m50, m200, ext, F, trail, pk, pkD, hi52, ret, v, cls, todo, tt, ttOk, name: m === 'KR' ? st.name : st.symbol };
+  }
+  function ownFormHtml() {
+    const opts = state.stocks.map(s => '<option value="' + esc((s.market === 'KR' ? s.name + ' ' : s.symbol + ' ') + '(' + s.symbol + ') · ' + (s.market === 'KR' ? '국장' : '미장')) + '">').join('');
+    return '<label class="field" style="grid-column:1/-1"><span>종목 (이름이나 코드로 검색)</span><input id="ownSym" type="text" list="ownDl" placeholder="예: 안랩 또는 053800" autocomplete="off"><datalist id="ownDl">' + opts + '</datalist></label>' +
+      '<label class="field"><span>산 가격 (평단)</span><input id="ownBuy" type="number" min="0" step="any" inputmode="decimal"></label>' +
+      '<label class="field"><span>수량 (선택)</span><input id="ownQty" type="number" min="0" step="any" inputmode="decimal"></label>' +
+      '<label class="field"><span>산 날 (선택 · 모르면 비움)</span><input id="ownDate" type="date"></label>' +
+      '<div class="row"><button type="button" class="primary" id="ownSave">넣기</button><button type="button" class="ghost" id="ownCancel">취소</button></div>';
+  }
+  function renderOwn() {
+    const el = $('ownList'); if (!el) return;
+    const items = state.own.items;
+    if (!items.length) { el.innerHTML = '<div class="empty">아직 넣은 종목이 없습니다. [종목 넣기]로 오래 들고 있는 종목을 넣어 보세요.</div>'; return; }
+    el.innerHTML = items.map(o => {
+      const r = ownCheck(o), m = o.market, P = v => fmtP(v, m);
+      if (r.none) return '<div class="poscard"><div class="pchead"><b class="pname">' + esc(o.name || o.symbol) + '</b><button type="button" class="ghost savedbtn" data-owndel="' + o.id + '">삭제</button></div><div class="alert info">시세가 없는 종목입니다(앱이 받는 국장 300 · 미장 500 종목 밖). 증권사 차트에서 고점 종가 −25%를 청산선으로 쓰세요.</div></div>';
+      const val = o.qty > 0 ? r.C * o.qty : null;
+      return '<div class="poscard own" data-cur="' + m + '"><div class="pchead"><div><b class="pname">' + esc(r.name) + '</b> <span class="note">' + (m === 'KR' ? '국장 ' + o.symbol : '미장') + (o.date ? ' · ' + o.date + ' 매수' : '') + (o.qty > 0 ? ' · ' + fmtQ(o.qty, o.qty % 1 !== 0) + '주' : '') + '</span></div>' +
+        '<div class="row" style="gap:6px"><span class="verdict big ' + r.cls + '">' + r.v + '</span><button type="button" class="ghost savedbtn" data-owndel="' + o.id + '">삭제</button></div></div>' +
+        '<div class="alert ' + (r.cls === 'no' ? 'stop' : r.cls === 'tp' ? 'tp' : r.cls === 'time' ? 'time' : 'ok') + '"><b>지금 할 일</b>' + r.todo + '</div>' +
+        lvBox(m, [
+          ['현재가 · ' + r.date.slice(5).replace('-', '/'), P(r.C), r.ret != null ? '<span class="' + (r.ret >= 0 ? 'c-up' : 'c-down') + '">산 가격 ' + P(o.buy) + ' 대비 ' + (r.ret >= 0 ? '+' : '') + fmtN(r.ret * 100, 1) + '%</span>' + (val ? ' · 평가 ' + (m === 'KR' ? korWon(val) : '$' + fmtInt(val)) : '') : ''],
+          [r.cls === 'tp' ? '남은 수량 청산선 (종가)' : '최종 청산선 (종가)', P(r.trail), r.cls === 'tp' ? '20일선 · 고점 종가 −25% 중 높은 값' : '고점 종가 ' + P(r.pk) + ' (' + r.pkD.slice(5).replace('-', '/') + ') × 0.75', 'down'],
+          ['200일선과의 거리', (r.ext >= 1 ? '+' : '') + fmtN((r.ext - 1) * 100, 0) + '%', '200일선 ' + P(r.m200) + ' · 과열 기준 +120%(2.2배)', r.ext >= 2.2 ? 'up' : ''],
+          ['50일선 · 20일선', P(r.m50) + ' · ' + P(r.m20), '52주 고가 ' + P(r.hi52) + ' 대비 ' + fmtN((r.C / r.hi52 - 1) * 100, 1) + '%']
+        ]) +
+        '<details class="why"><summary>오늘 처음 본다면 살 만한 추세인가? 트렌드 템플릿 ' + r.ttOk + '/5</summary><ul>' + r.tt.map(x => '<li>' + (x[1] ? '✓ ' : '✗ ') + x[0] + '</li>').join('') + '</ul><div class="note" style="margin-top:6px">5개가 모두 ✓이면 추세가 살아 있는 종목입니다. 과열 판정은 추세와 별개로, 너무 빨리 오른 종목의 급락 위험을 봅니다.</div></details></div>';
+    }).join('') + '<div class="note" style="padding:0 16px 14px">판정 규칙: ① 종가 ≤ 고점 종가 −25% → 정리 ② 200일선 아래 + 200일선 하락 → 정리 검토 ③ 200일선의 2.2배 이상 → 일부 익절 ④ 1.7배 이상 → 과열 주의 ⑤ 50일선·200일선 아래 → 주의 ⑥ 그 밖 → 계속 보유. 매일 종가로 다시 계산합니다. 근거는 [사용법] 탭 "오래 들고 있는 종목" 참고.</div>';
+    for (const btn of el.querySelectorAll('[data-owndel]')) btn.onclick = () => {
+      if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = '한 번 더 누르면 삭제'; return; }
+      state.own.items = state.own.items.filter(x => x.id !== btn.dataset.owndel); saveOwn(); renderOwn(); renderTodo();
+    };
+  }
+  function bindOwn() {
+    const f = $('ownForm'); if (!f) return;
+    $('ownAddBtn').onclick = () => { f.hidden = !f.hidden; if (!f.hidden) { f.innerHTML = ownFormHtml(); bindOwnForm(); $('ownSym').focus(); } };
+  }
+  function bindOwnForm() {
+    $('ownCancel').onclick = () => { $('ownForm').hidden = true; };
+    $('ownSave').onclick = () => {
+      const q = $('ownSym').value.trim(), mm = q.match(/\(([^)]+)\)/);
+      const key = (mm ? mm[1] : q).trim().toUpperCase();
+      const st = state.stocks.find(s => String(s.symbol).toUpperCase() === key) || state.stocks.find(s => s.name === q) || state.stocks.find(s => q && s.name && s.name.includes(q));
+      if (!st) { toast('시세가 있는 종목에서 찾지 못했습니다. 목록에서 골라 주세요'); return; }
+      const buy = +$('ownBuy').value; if (!(buy > 0)) { toast('산 가격(평단)을 넣어 주세요'); return; }
+      state.own.items.push({ id: 'o' + Date.now().toString(36), market: st.market, symbol: String(st.symbol), name: st.name || st.symbol, buy, qty: +$('ownQty').value || 0, date: $('ownDate').value || '', addedAt: todayKST() });
+      saveOwn(); $('ownForm').hidden = true; renderOwn(); renderTodo(); toast((st.market === 'KR' ? st.name : st.symbol) + ' 점검을 시작합니다');
+    };
+  }
+  bindOwn();
+  { const sb = $('setupBox'); let o = false; try { o = localStorage.getItem('sy_setupOpen') === '1'; } catch {} sb.open = o; sb.ontoggle = () => { try { localStorage.setItem('sy_setupOpen', sb.open ? '1' : '0'); } catch {} }; }
   function renderPositions() {
-    renderPosBadge();
+    renderPosBadge(); renderOwn();
     const pend = state.trades.filter(t => t.status === 'planned').sort((a, b) => a.signalDate !== b.signalDate ? (a.signalDate < b.signalDate ? 1 : -1) : (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
     const hold = state.trades.filter(t => t.status === 'open');
     const done = state.trades.filter(t => t.status === 'closed').sort((a, b) => (a.closeDate || '') < (b.closeDate || '') ? 1 : -1);
@@ -3574,7 +3781,7 @@ const DEMO = (() => {
     b.querySelector('[data-bk="later"]').onclick = () => { store.set('backupSnooze', Date.now() + 864e5); renderBackupBanner(); };
   }
   function exportBackup() {
-    const now = new Date(), obj = { app: 'samyeok-scanner', kind: 'backup', v: 1, exportedAt: now.toISOString(), trades: allTrades(), ledger: state.ledger, settings: settingsObj(), psoxl: state.p };
+    const now = new Date(), obj = { app: 'samyeok-scanner', kind: 'backup', v: 1, exportedAt: now.toISOString(), trades: allTrades(), ledger: state.ledger, settings: settingsObj(), psoxl: state.p, own: state.own };
     const blob = new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = 'samyeok-backup-' + todayKST().replace(/-/g, '') + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     store.set('backupAt', now.toISOString()); store.set('backupSnooze', 0);
@@ -3586,6 +3793,7 @@ const DEMO = (() => {
     if (!o || o.app !== 'samyeok-scanner' || !Array.isArray(o.trades)) { toast('이 앱의 백업 파일이 아닙니다'); return; }
     const before = state.trades.length;
     if (o.psoxl && o.psoxl.setup && (!state.p.setup || String(o.psoxl.updatedAt || '') > String(state.p.updatedAt || ''))) { state.p = Object.assign(newP(), o.psoxl); store.set('psoxl', state.p); saveP(); }
+    if (o.own && Array.isArray(o.own.items) && String(o.own.updatedAt || '') > String(state.own.updatedAt || '')) { state.own = o.own; saveOwn(); }
     if (o.psoxl && !o.trades.length && !o.ledger) { if (state.tab === 'p') renderP(); toast('SOXL P 기록을 불러왔습니다'); }
     const merged = cleanDupes(mergeTrades(allTrades(), o.trades)); setTrades(merged); store.set('trades', merged); state.tSnap = new Map();
     try { await writeRemote(merged); } catch {} snapTrades();
@@ -3922,6 +4130,7 @@ const DEMO = (() => {
     await loadTrades();
     try { await loadLedger(); } catch {}
     try { if (await loadP()) { if (state.tab === 'p') renderP(); } } catch {}
+    try { if (await loadOwn()) { renderTodo(); if (state.tab === 'pos') renderOwn(); } } catch {}
     renderBackupBanner();
     { const t0 = store.get('tab', 'sig'); if (['pos', 'net'].includes(t0)) setTab(t0); }
     if (isLocal || site) {

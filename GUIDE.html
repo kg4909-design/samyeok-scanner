@@ -75,6 +75,8 @@ details.adv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mu
 .relay .kv>span{padding:8px 12px;color:var(--muted);background:var(--soft)}
 .relay .kv>b{padding:8px 12px;font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .relay .ap{display:inline-block;font-size:10px;font-weight:700;border-radius:99px;padding:0 6px;background:var(--warn-soft);color:var(--warn);margin-left:4px;vertical-align:middle;font-family:var(--f-sans,inherit)}
+.pfold{padding:12px 14px}.pfold>summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pfold[open]>summary{margin-bottom:8px}
+.relay .rrow.diff b{color:var(--warn)}.relay .rh.ref{background:var(--muted);color:var(--panel)}
 .pwhen{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
 .pfill{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .pfill .field input{font-size:15px}
@@ -86,6 +88,7 @@ details.adv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mu
 .todo .td-n.act{background:var(--up);color:#fff} .todo .td-n.go{background:var(--accent);color:var(--accent-ink)}
 .todo .td-b{min-width:0} .todo .td-b>b{font-size:14px}
 .todo ol.picks{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.hold-sum td{vertical-align:top;font-size:13px}
 .todo .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .regime{padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .regime summary.rg-h{cursor:pointer}
@@ -385,6 +388,77 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
 @media (max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.detail{position:static}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls>section:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:900px){.acct-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.steps3{grid-template-columns:minmax(0,1fr)}.guide .twoway{grid-template-columns:minmax(0,1fr)}.guide{padding:16px}.controls{grid-template-columns:minmax(0,1fr)}.controls>section+section{border-left:0;border-top:1px solid var(--line)}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== 2026-12 가독성 개편: 부드러운 표면 · 큰 글자 · 한눈에 보이는 탭 ===== */
+:root{--bg:#f3f5f8;--line:#e2e7ee;--soft:#f6f8fb;--muted:#566173;--shadow:0 1px 2px rgba(20,32,52,.04),0 4px 14px rgba(20,32,52,.05);--r:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e131a;--line:#273140;--soft:#1b232e;--muted:#9aa6b7;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--bg:#0e131a;--line:#273140;--soft:#1b232e;--muted:#9aa6b7;--shadow:0 1px 2px rgba(0,0,0,.3)}
+body{font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.panel{border-radius:var(--r);border-color:var(--line);box-shadow:var(--shadow)}
+.label{font-size:12.5px;letter-spacing:.01em;text-transform:none;color:var(--muted);font-weight:700}
+button,.btn{border-radius:10px;padding:8px 14px}
+input[type=number],input[type=text],input[type=date],input[type=month],select,textarea{border-radius:9px;padding:8px 10px;background:var(--panel)}
+.steps3{display:none!important}
+header.top{align-items:center}
+h1{font-size:22px}
+/* 설정 · 시세: 한 줄로 접기 */
+details.setup{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+details.setup>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:12px 16px;font-size:13.5px}
+details.setup>summary::-webkit-details-marker{display:none}
+details.setup>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+details.setup[open]>summary::before{transform:rotate(45deg)}
+details.setup .su-t{font-weight:700}
+details.setup .su-s{color:var(--muted);font-size:12.5px}
+details.setup .setup-in{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+details.setup .setup-in>.panel{box-shadow:none}
+/* 탭: 알약 모양, 휴대폰에서는 한눈에 다 보이도록 줄바꿈 */
+.tabs{border-bottom:0;gap:6px;flex-wrap:wrap;background:var(--bg);padding:2px 0}
+.tabs button{border:1px solid transparent;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--muted);background:transparent}
+.tabs button:hover{background:var(--panel);border-color:var(--line)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.tabs button[aria-selected="true"] .cnt{background:var(--accent-ink);color:var(--accent)}
+@media (max-width:760px){
+  body{font-size:15px}
+  .wrap{gap:12px;padding-block:14px 40px}
+  h1{font-size:20px}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:4px;padding:6px 0}
+  .tabs button{padding:9px 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px}
+  .status{font-size:12px}
+}
+@media (max-width:360px){.tabs button{font-size:12px}}
+/* 오늘 할 일 · 요약 */
+.todo{padding:16px 18px;gap:12px}
+.todo h3{font-size:17px}
+.todo .td-b>b{font-size:15px}
+.todo .td-n{width:26px;height:26px}
+.summary{gap:10px}
+.summary .stat{padding:10px 14px}
+.summary .stat b{font-size:20px}
+@media (max-width:760px){.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.summary .stat{padding:9px 12px}.summary .stat b{font-size:18px}.summary .stat .st-l{font-size:12.5px}.summary .stat span:last-child{font-size:11.5px}}
+/* 표 */
+th{font-size:12px;letter-spacing:.01em}
+td{border-bottom-color:var(--line)}
+table.list td{padding:12px 10px}
+@media (max-width:760px){.stk tr{padding:12px 16px;gap:8px 14px}.stk td::before{font-size:11.5px;margin-bottom:1px}}
+/* 조건 목록: 휴대폰에서 값이 글자를 밀어내지 않게 */
+@media (max-width:760px){.cond{grid-template-columns:24px minmax(0,1fr)}.cond .v{grid-column:2;text-align:left;white-space:normal;overflow-wrap:anywhere}}
+/* 카드 · 알림 */
+.poscard{padding:16px 18px}
+.alert{border-radius:10px;padding:10px 14px;font-size:14px}
+.lvgrid>div{border-radius:10px;padding:10px 12px}
+.bthead p{font-size:13.5px;line-height:1.65}
+.verdict{font-size:12.5px;padding:3px 10px}
+.verdict.big{font-size:14px;padding:5px 14px}
+.verdict.ok{background:var(--accent-soft);color:var(--accent)}
+.verdict.tp{background:var(--accent);color:var(--accent-ink)}
+.verdict.time{background:var(--warn-soft);color:var(--warn)}
+.verdict.no{background:var(--bad-soft);color:var(--up)}
+.owntodo{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.owntodo .ot-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 12px;background:var(--soft);border-radius:10px;font-size:14px}
+.owntodo .linkbtn{align-self:flex-start;font-size:13px}
+details.why summary{font-size:13px}
+.guide{font-size:15px}
+.note{line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap"><header class="top"><div><h1>삼역호전 스캐너 사용설명서</h1><p class="lede">설치부터 매일 쓰는 법, 업데이트, 문제 해결까지</p></div></header><div class="panel guide"><h2>쓰는 방법은 세 가지예요</h2>
 <div class="twoway">
@@ -581,6 +655,30 @@ body[data-tab]:not([data-tab="sig"]) .sigonly{display:none!important}
   <li><b>정확도:</b> 사이클 시작 줄·깊은 매수 줄·수량은 30~33차와 0.1% 안팎으로 맞고, 다음 날 체결 여부는 58줄 모두 같았습니다. 얕은 매수 줄·매도 줄·손실 매도가 시작된 뒤의 깊은 줄은 <b>근사</b>로 표시됩니다(최대 1~3% 차이). 미국 휴장일은 2027년까지 주요 날만 반영했습니다.</li>
   <li>"누적 실현수익"은 중계표처럼 실현분만 더한 값입니다. 실제 계좌 상태는 "실제 평가(잔금+보유×종가)"를 보세요. 레버리지 3배 ETF라 하락장에서는 큰 평가손실을 오래 안고 갈 수 있습니다.</li>
 </ul>
+<h2>오래 들고 있는 종목: 계속 들고 갈까, 팔까?</h2>
+<p>추천받아 샀거나 오래전에 사서 지금 어디쯤인지 모르는 종목은 [매매일지] 맨 위 <b>⓪ 오래 들고 있는 종목 점검</b>에 종목·산 가격을 넣으면 매일 종가로 판정합니다. [오늘 할 일] ①에도 한 줄씩 나옵니다.</p>
+<h3>원칙: 목표가가 아니라 "추세가 꺾이면" 판다</h3>
+<ol>
+<li><b>최종 청산선 = 고점 종가 × 0.75.</b> 종가가 이 아래로 마감하면 정리합니다. 고점이 높아지면 청산선도 따라 올라갑니다(내려가지는 않음).</li>
+<li><b>200일선 아래 + 200일선도 하락</b>이면 장기 하락 추세 → 정리 검토 (손실 중인 종목에도 해당).</li>
+<li><b>200일선의 2.2배 이상</b>으로 벌어지면 과열 → 1/3~1/2 일부 익절, 남은 수량은 종가가 20일선(또는 고점−25% 중 높은 값) 아래면 정리.</li>
+<li>1.7~2.2배는 과열 주의(추가 매수 금지), 50일선 아래는 주의(추가 매수 금지).</li>
+</ol>
+<h3>왜 이 규칙인가 (이 앱 데이터로 검증)</h3>
+<p>국장 300 · 미장 500종목 5년 일봉에서 "샀는데 +50%가 된 시점"부터 1년을 따라간 결과(국장 1,547건 · 미장 2,508건)입니다.</p>
+<table class="list"><thead><tr><th>청산 방법</th><th class="r">국장 평균 · 중앙</th><th class="r">미장 평균 · 중앙</th></tr></thead><tbody>
+<tr><td>계속 보유(1년)</td><td class="r">+57.0% · +19.4%</td><td class="r">+29.5% · +13.2%</td></tr>
+<tr><td>200일선 이탈 시 매도</td><td class="r">+41.4% · −0.6%</td><td class="r">+17.9% · −4.2%</td></tr>
+<tr><td>고점 −25%</td><td class="r">+23.4% · −2.3%</td><td class="r">+16.9% · +3.2%</td></tr>
+<tr><td>고점 −15%</td><td class="r">+6.1% · −6.5%</td><td class="r">+5.6% · −3.9%</td></tr>
+<tr><td>50일선 이탈</td><td class="r">+8.1% · −6.8%</td><td class="r">+3.4% · −3.0%</td></tr>
+<tr><td>20일선 이탈</td><td class="r">+6.3% · −4.7%</td><td class="r">+0.8% · −1.7%</td></tr>
+</tbody></table>
+<ul>
+<li><b>촘촘한 청산(20일선·고점−15%·50일선)은 크게 오를 종목을 일찍 잘랐습니다</b>(중앙값이 손실). 오래 들고 있는 수익 종목에는 느슨한 선이 맞습니다.</li>
+<li>다만 국장에서 <b>200일선의 2.2배 이상</b> 벌어진 날 이후 120거래일은 중앙값 −15%, 손실 확률 64%, 중간에 최대 −35%까지 빠지는 것이 보통이었습니다(195건). 오닐·IBD도 200일선보다 70~100% 이상 벌어지면 클라이맥스 천장을 의심하라고 합니다. 그래서 과열일 때만 일부를 미리 팝니다.</li>
+</ul>
+<div class="caution">한계: 검증한 종목은 "지금" 시총 상위·S&amp;P 500에 남아 있는 종목이라, 오른 뒤 망해서 빠진 종목이 없습니다(생존 편향). 그래서 "계속 보유"가 실제보다 좋아 보입니다. 끝까지 들고 가기보다 청산선을 지키는 쪽을 기본으로 둔 이유입니다. 과거 결과가 미래를 보장하지 않습니다.</div>
 <h2>여러 기기에서 같은 기록 쓰기</h2>
 <ul>
   <li>위 "기록 저장소 연결"을 각 기기에서 한 번씩 하면, 집에서 저장하거나 체결 처리한 종목이 회사 PC나 휴대폰에도 그대로 보입니다. 반대도 마찬가지입니다.</li>
