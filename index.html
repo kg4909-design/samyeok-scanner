@@ -2960,7 +2960,7 @@ const DEMO = (() => {
     const m20 = ma(20), m50 = ma(50), m150 = ma(150), m200 = ma(200), m200p = ma(200, n - 22);
     let i0 = n - 250; for (let j = n - 1; j > 0 && j > n - 250; j--) if (c[j] / c[j - 1] < 0.55 || c[j] / c[j - 1] > 1.8) { i0 = j; break; }   // 액면분할 등 가격 단절 이후만
     if (o.date) { const k = b.findIndex(x => x[0] >= o.date); if (k >= 0 && k > i0) i0 = k; } i0 = Math.max(0, i0);
-    let pk = 0, pkD = ''; for (let j = i0; j < n; j++) if (c[j] >= pk) { pk = c[j]; pkD = b[j][0]; }
+    let pk = 0, pkD = '', pkH = 0; for (let j = i0; j < n; j++) { if (c[j] >= pk) { pk = c[j]; pkD = b[j][0]; } if (b[j][2] > pkH) pkH = b[j][2]; }
     const hi52 = Math.max(...b.slice(-250).map(x => x[2])), lo52 = Math.min(...b.slice(-250).map(x => x[3]));
     const F = ENGINE.floorPx(m, pk * 0.75), ext = C / m200, ret = o.buy > 0 ? C / o.buy - 1 : null;
     const tt = [['주가 > 50·150·200일선', C > m50 && C > m150 && C > m200], ['50 > 150 > 200일선', m50 > m150 && m150 > m200], ['200일선이 한 달 전보다 위', m200 > m200p], ['52주 고가의 75% 이상', C >= hi52 * 0.75], ['52주 저가보다 30% 이상 위', C >= lo52 * 1.3]];
@@ -2973,7 +2973,7 @@ const DEMO = (() => {
     else if (ext >= 1.7) { v = '과열 주의'; cls = 'time'; todo = '200일선보다 +' + fmtN((ext - 1) * 100, 0) + '% — 과열에 가까워 추가 매수는 하지 마세요. 들고 가되 <b>종가가 ' + P(F) + ' 아래</b>면 정리, 주가가 ' + P(m200 * 2.2) + '(200일선의 2.2배)를 넘으면 일부 익절하세요.'; }
     else if (C < m50 || C < m200) { v = '주의'; cls = 'time'; todo = (C < m50 ? '50일선(' + P(m50) + ') 아래로 내려왔습니다.' : '200일선 아래지만 200일선은 아직 오르는 중입니다.') + ' 추가 매수는 하지 말고, <b>종가가 ' + P(F) + ' 아래</b>면 정리하세요.'; }
     else { v = '계속 보유'; cls = 'ok'; todo = '추세가 살아 있습니다(트렌드 템플릿 ' + ttOk + '/5). 목표가를 정해 미리 팔기보다 들고 가고, <b>종가가 ' + P(F) + '(고점 종가 −25%) 아래로 마감하면</b> 정리하세요. 청산선은 고점이 높아질 때마다 따라 올라갑니다.'; }
-    return { st, C, date: b[n - 1][0], m20, m50, m200, ext, F, trail, pk, pkD, hi52, ret, v, cls, todo, tt, ttOk, name: m === 'KR' ? st.name : st.symbol };
+    return { st, C, date: b[n - 1][0], m20, m50, m200, ext, F, trail, pk, pkD, pkH, hi52, ret, v, cls, todo, tt, ttOk, name: m === 'KR' ? st.name : st.symbol };
   }
   function ownFormHtml() {
     const opts = state.stocks.map(s => '<option value="' + esc((s.market === 'KR' ? s.name + ' ' : s.symbol + ' ') + '(' + s.symbol + ') · ' + (s.market === 'KR' ? '국장' : '미장')) + '">').join('');
@@ -2997,7 +2997,7 @@ const DEMO = (() => {
         '<div class="alert ' + (r.cls === 'no' ? 'stop' : r.cls === 'tp' ? 'tp' : r.cls === 'time' ? 'time' : 'ok') + '"><b>지금 할 일</b>' + r.todo + '</div>' +
         lvBox(m, [
           ['현재가 · ' + r.date.slice(5).replace('-', '/'), P(r.C), r.ret != null ? '<span class="' + (r.ret >= 0 ? 'c-up' : 'c-down') + '">산 가격 ' + P(o.buy) + ' 대비 ' + (r.ret >= 0 ? '+' : '') + fmtN(r.ret * 100, 1) + '%</span>' + (val ? ' · 평가 ' + (m === 'KR' ? korWon(val) : '$' + fmtInt(val)) : '') : ''],
-          [r.cls === 'tp' ? '남은 수량 청산선 (종가)' : '최종 청산선 (종가)', P(r.trail), r.cls === 'tp' ? '20일선 · 고점 종가 −25% 중 높은 값' : '고점 종가 ' + P(r.pk) + ' (' + r.pkD.slice(5).replace('-', '/') + ') × 0.75', 'down'],
+          [r.cls === 'tp' ? '남은 수량 청산선 (종가)' : '최종 청산선 (종가)', P(r.trail), r.cls === 'tp' ? '20일선 · 고점 종가 −25% 중 높은 값' : '고점 종가 ' + P(r.pk) + ' (' + r.pkD.slice(5).replace('-', '/') + ') × 0.75' + (r.pkH > r.pk ? ' · 장중 최고가 ' + P(r.pkH) + '는 쓰지 않음(종가 기준)' : ''), 'down'],
           ['200일선과의 거리', (r.ext >= 1 ? '+' : '') + fmtN((r.ext - 1) * 100, 0) + '%', '200일선 ' + P(r.m200) + ' · 과열 기준 +120%(2.2배)', r.ext >= 2.2 ? 'up' : ''],
           ['50일선 · 20일선', P(r.m50) + ' · ' + P(r.m20), '52주 고가 ' + P(r.hi52) + ' 대비 ' + fmtN((r.C / r.hi52 - 1) * 100, 1) + '%']
         ]) +
