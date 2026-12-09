@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       market:
-        description: "받을 시장 (KR, US, ALL) 또는 SITE(화면만 다시 올리기)"
+        description: "받을 시장 (KR, US, ALL), EXTRA(내 보유 종목만) 또는 SITE(화면만 다시 올리기)"
         required: true
         default: "ALL"
   push:

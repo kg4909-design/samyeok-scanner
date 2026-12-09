@@ -275,9 +275,60 @@ def fetch_soxl(out):
     log(f"[SOXL] 일봉 {len(bars)}개 · 마감 30분 {len(last30)}일")
 
 
+# ---------------- 내 보유 종목 중 목록 밖 종목 (watch.json → EXTRA.json) ----------------
+def fetch_extra(out, years):
+    """저장소 루트 watch.json {"KR": ["123450"], "US": ["PLTR"]} 의 종목 시세만 받아 EXTRA.json으로 (스캔 대상에는 넣지 않음)"""
+    w = read_json("watch.json", {})
+    kr = [str(c).zfill(6) for c in w.get("KR", []) if re.fullmatch(r"\d{6}", str(c).zfill(6))][:60]
+    us = [str(s).upper() for s in w.get("US", []) if re.fullmatch(r"[A-Za-z][A-Za-z.\-]{0,5}", str(s))][:60]
+    if not kr and not us:
+        return 0
+    start = (dt.date.today() - dt.timedelta(days=int(365.25 * years))).isoformat()
+    stocks, names, mk = [], {}, {}
+    if kr:
+        try:
+            import FinanceDataReader as fdr
+            lst = fdr.StockListing("KRX")
+            names = dict(zip(lst["Code"].astype(str), lst["Name"])); mk = dict(zip(lst["Code"].astype(str), lst["Market"]))
+        except Exception as e:
+            log(f"[EXTRA] 국장 이름 목록 실패: {e}")
+            fdr = None
+        for code in kr:
+            bars = []
+            try:
+                if fdr is not None:
+                    bars = to_bars(fdr.DataReader(code, start), True)
+            except Exception:
+                pass
+            if not bars:
+                try:
+                    df = kr_bars_yahoo(code, start, mk.get(code, ""))
+                    if df is not None: bars = to_bars(df, True)
+                except Exception:
+                    pass
+            bars = drop_partial(bars, KST, 15, 40)
+            if len(bars) >= 60:
+                stocks.append({"symbol": code, "name": names.get(code, code), "market": "KR", "bars": bars})
+    if us:
+        import yfinance as yf
+        for s in us:
+            try:
+                df = yf.download(s, start=start, interval="1d", auto_adjust=True, progress=False, threads=False)
+                if isinstance(df.columns, pd.MultiIndex):
+                    df.columns = df.columns.get_level_values(0)
+                bars = drop_partial(to_bars(df, False), NY, 16, 10)
+                if len(bars) >= 60:
+                    stocks.append({"symbol": s, "name": s, "market": "US", "bars": bars})
+            except Exception:
+                pass
+    write_json(os.path.join(out, "EXTRA.json"), {"generated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "stocks": stocks})
+    log(f"[EXTRA] 보유 종목 추가 시세 {len(stocks)}/{len(kr) + len(us)}개")
+    return len(stocks)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--market", default="ALL", choices=["KR", "US", "ALL"])
+    ap.add_argument("--market", default="ALL", choices=["KR", "US", "ALL", "EXTRA"])
     ap.add_argument("--out", default="site/data")
     ap.add_argument("--kr-count", type=int, default=int(os.environ.get("KR_COUNT", 300)))
     ap.add_argument("--years", type=float, default=float(os.environ.get("YEARS", 5)))
@@ -285,6 +336,9 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     meta = read_json(os.path.join(a.out, "meta.json"), {})
     errors = []
+    if a.market == "EXTRA":
+        fetch_extra(a.out, a.years)
+        return
     for m in (["KR", "US"] if a.market == "ALL" else [a.market]):
         try:
             cnt = fetch_kr(a.kr_count, a.years, a.out) if m == "KR" else fetch_us(a.years, a.out)
@@ -294,6 +348,10 @@ def main():
             errors.append(m)
             old = meta.get(m, {})
             meta[m] = dict(old, ok=False, error=str(e)[:300], tried=dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M"))
+    try:
+        fetch_extra(a.out, a.years)
+    except Exception as e:
+        log(f"[EXTRA] 실패: {e}")
     try:
         fetch_soxl(a.out)
     except Exception as e:

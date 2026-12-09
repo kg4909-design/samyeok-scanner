@@ -459,6 +459,12 @@ table.list td{padding:12px 10px}
 details.why summary{font-size:13px}
 .guide{font-size:15px}
 .note{line-height:1.6}
+#summary{display:flex;flex-wrap:wrap;gap:6px}
+#summary .chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+#summary .chip b{font-family:var(--f-mono);font-size:15px;color:var(--ink)}
+#summary .chip.hit b{color:var(--accent)}
+details.calcbox>summary{cursor:pointer}
+details.calcbox[open]>summary{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap"><header class="top"><div><h1>삼역호전 스캐너 사용설명서</h1><p class="lede">설치부터 매일 쓰는 법, 업데이트, 문제 해결까지</p></div></header><div class="panel guide"><h2>쓰는 방법은 세 가지예요</h2>
 <div class="twoway">
@@ -657,6 +663,7 @@ details.why summary{font-size:13px}
 </ul>
 <h2>오래 들고 있는 종목: 계속 들고 갈까, 팔까?</h2>
 <p>추천받아 샀거나 오래전에 사서 지금 어디쯤인지 모르는 종목은 [매매일지] 맨 위 <b>⓪ 오래 들고 있는 종목 점검</b>에 종목·산 가격을 넣으면 매일 종가로 판정합니다. [오늘 할 일] ①에도 한 줄씩 나옵니다.</p>
+<p>국장 시총 상위 300 · 미장 S&amp;P 500 밖의 종목은 <b>종목 코드</b>(국장 6자리 숫자, 미장 티커)로 넣으세요. GitHub에 연결되어 있으면 스캐너 저장소의 <code>watch.json</code>에 <b>종목 코드만</b> 적고(수량·가격은 적지 않음) 시세 수집을 요청합니다. 몇 분 뒤, 또는 평일 자동 수집 때부터 판정이 나옵니다. 스캐너 저장소는 공개 저장소라 종목 코드는 남이 볼 수 있다는 점만 알아 두세요.</p>
 <h3>원칙: 목표가가 아니라 "추세가 꺾이면" 판다</h3>
 <ol>
 <li><b>최종 청산선 = 고점 종가 × 0.75.</b> 종가가 이 아래로 마감하면 정리합니다. 고점이 높아지면 청산선도 따라 올라갑니다(내려가지는 않음).</li>
