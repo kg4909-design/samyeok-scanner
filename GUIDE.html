@@ -477,6 +477,14 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 .qrbox{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
 .qrimg{background:#fff;padding:8px;border-radius:10px;width:min(260px,100%)}
 .qrimg img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.ownacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ownform{margin-top:10px}
+.seedcur{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:0 16px 12px}
+.seedcur>div{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.seedcur b{font-size:20px}
+.seedwrap{overflow-x:auto;max-width:100%}.seedtbl{margin:0 0 6px;min-width:0}@media (max-width:600px){.seedtbl th:nth-child(4),.seedtbl td:nth-child(4){display:none}.seedtbl td,.seedtbl th{padding:8px 6px;font-size:13px}}
+.radioline{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.radioline label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap"><header class="top"><div><h1>삼역호전 스캐너 사용설명서</h1><p class="lede">설치부터 매일 쓰는 법, 업데이트, 문제 해결까지</p></div></header><div class="panel guide"><h2>쓰는 방법은 세 가지예요</h2>
 <div class="twoway">
@@ -698,6 +706,13 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 <li>다만 국장에서 <b>200일선의 2.2배 이상</b> 벌어진 날 이후 120거래일은 중앙값 −15%, 손실 확률 64%, 중간에 최대 −35%까지 빠지는 것이 보통이었습니다(195건). 오닐·IBD도 200일선보다 70~100% 이상 벌어지면 클라이맥스 천장을 의심하라고 합니다. 그래서 과열일 때만 일부를 미리 팝니다.</li>
 </ul>
 <div class="caution">한계: 검증한 종목은 "지금" 시총 상위·S&amp;P 500에 남아 있는 종목이라, 오른 뒤 망해서 빠진 종목이 없습니다(생존 편향). 그래서 "계속 보유"가 실제보다 좋아 보입니다. 끝까지 들고 가기보다 청산선을 지키는 쪽을 기본으로 둔 이유입니다. 과거 결과가 미래를 보장하지 않습니다.</div>
+<h2>팔고 사면 운용 자산(시드)이 바뀝니다</h2>
+<ul>
+<li><b>전략으로 산 종목</b>: [매매일지] ② 보유 중 → [매도 기록]에서 "실현 손익을 운용 자산에 반영"(기본 체크)을 두면, 수수료·세금을 뺀 추정 손익만큼 국장/미장 운용 자산이 늘거나 줍니다.</li>
+<li><b>전략 밖 보유 종목</b>: ⓪ 카드의 [판 기록]에서 "판 금액 전부 더하기"(전략 밖 돈으로 산 종목) · "손익만 더하기"(이미 운용 자산에 포함된 종목) · "반영 안 함" 중에 고릅니다. [더 산 기록]은 평단을 다시 계산하고, 원하면 산 금액을 운용 자산에서 뺍니다.</li>
+<li>바뀐 운용 자산으로 <b>오늘 살 종목의 살 수량</b>이 바로 다시 계산됩니다. 반영 내역은 [매매일지] "운용 자산(시드) 변화"에 쌓이고, 잘못 넣었으면 [되돌리기]. 기록을 지우면 그 기록으로 반영된 금액도 함께 되돌립니다.</li>
+<li>순자산 탭의 "투자 계좌 잔액 자동 반영"을 켜 두었다면, 월 기록을 저장할 때 실제 계좌 잔액으로 다시 맞춰집니다(그쪽이 더 정확).</li>
+</ul>
 <h2>여러 기기에서 같은 기록 쓰기</h2>
 <p><b>가장 쉬운 방법:</b> PC에서 먼저 연결한 뒤 화면 위 <b>[PC·폰 연동 중]</b> → [QR 보기]를 누르고 휴대폰 카메라로 찍으면, 휴대폰에서 앱이 열리면서 토큰 입력 없이 바로 연결됩니다. 주문 기록 · 설정 · 순자산 · 보유 종목 점검 · SOXL P 기록이 30초마다(앱을 다시 열 때도) 서로 맞춰집니다. 두 기기에서 따로 넣은 보유 종목은 합쳐지고, 한쪽에서 지우면 다른 쪽에서도 지워집니다.</p>
 <ul>

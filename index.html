@@ -481,6 +481,14 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 .qrbox{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
 .qrimg{background:#fff;padding:8px;border-radius:10px;width:min(260px,100%)}
 .qrimg img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.ownacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ownform{margin-top:10px}
+.seedcur{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:0 16px 12px}
+.seedcur>div{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.seedcur b{font-size:20px}
+.seedwrap{overflow-x:auto;max-width:100%}.seedtbl{margin:0 0 6px;min-width:0}@media (max-width:600px){.seedtbl th:nth-child(4),.seedtbl td:nth-child(4){display:none}.seedtbl td,.seedtbl th{padding:8px 6px;font-size:13px}}
+.radioline{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.radioline label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -649,6 +657,10 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
         <button type="button" id="ownAddBtn" class="primary">종목 넣기</button></div>
       <div id="ownForm" class="posform" hidden></div>
       <div id="ownList" class="poslist"></div>
+    </div>
+    <div class="panel" id="seedPanel">
+      <div class="bthead"><div><div class="label">운용 자산(시드) 변화</div><p>판 기록을 저장하면 판 금액이나 실현 손익만큼 운용 자산이 자동으로 늘거나 줄고, 오늘 살 종목의 <b>살 수량</b>도 바뀐 금액으로 다시 계산됩니다. 잘못 반영됐으면 [되돌리기].</p></div></div>
+      <div id="seedLogBox"></div>
     </div>
     <div class="rulebanner" id="ruleBanner"></div>
     <div class="panel" id="syncPanel" hidden>
@@ -1060,6 +1072,13 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 <li>다만 국장에서 <b>200일선의 2.2배 이상</b> 벌어진 날 이후 120거래일은 중앙값 −15%, 손실 확률 64%, 중간에 최대 −35%까지 빠지는 것이 보통이었습니다(195건). 오닐·IBD도 200일선보다 70~100% 이상 벌어지면 클라이맥스 천장을 의심하라고 합니다. 그래서 과열일 때만 일부를 미리 팝니다.</li>
 </ul>
 <div class="caution">한계: 검증한 종목은 "지금" 시총 상위·S&amp;P 500에 남아 있는 종목이라, 오른 뒤 망해서 빠진 종목이 없습니다(생존 편향). 그래서 "계속 보유"가 실제보다 좋아 보입니다. 끝까지 들고 가기보다 청산선을 지키는 쪽을 기본으로 둔 이유입니다. 과거 결과가 미래를 보장하지 않습니다.</div>
+<h2>팔고 사면 운용 자산(시드)이 바뀝니다</h2>
+<ul>
+<li><b>전략으로 산 종목</b>: [매매일지] ② 보유 중 → [매도 기록]에서 "실현 손익을 운용 자산에 반영"(기본 체크)을 두면, 수수료·세금을 뺀 추정 손익만큼 국장/미장 운용 자산이 늘거나 줍니다.</li>
+<li><b>전략 밖 보유 종목</b>: ⓪ 카드의 [판 기록]에서 "판 금액 전부 더하기"(전략 밖 돈으로 산 종목) · "손익만 더하기"(이미 운용 자산에 포함된 종목) · "반영 안 함" 중에 고릅니다. [더 산 기록]은 평단을 다시 계산하고, 원하면 산 금액을 운용 자산에서 뺍니다.</li>
+<li>바뀐 운용 자산으로 <b>오늘 살 종목의 살 수량</b>이 바로 다시 계산됩니다. 반영 내역은 [매매일지] "운용 자산(시드) 변화"에 쌓이고, 잘못 넣었으면 [되돌리기]. 기록을 지우면 그 기록으로 반영된 금액도 함께 되돌립니다.</li>
+<li>순자산 탭의 "투자 계좌 잔액 자동 반영"을 켜 두었다면, 월 기록을 저장할 때 실제 계좌 잔액으로 다시 맞춰집니다(그쪽이 더 정확).</li>
+</ul>
 <h2>여러 기기에서 같은 기록 쓰기</h2>
 <p><b>가장 쉬운 방법:</b> PC에서 먼저 연결한 뒤 화면 위 <b>[PC·폰 연동 중]</b> → [QR 보기]를 누르고 휴대폰 카메라로 찍으면, 휴대폰에서 앱이 열리면서 토큰 입력 없이 바로 연결됩니다. 주문 기록 · 설정 · 순자산 · 보유 종목 점검 · SOXL P 기록이 30초마다(앱을 다시 열 때도) 서로 맞춰집니다. 두 기기에서 따로 넣은 보유 종목은 합쳐지고, 한쪽에서 지우면 다른 쪽에서도 지워집니다.</p>
 <ul>
@@ -2040,7 +2059,7 @@ const DEMO = (() => {
     stocks: [], source: 'demo', results: [], selected: null, fGap: 0, fMkt: 'ALL', q: '', tab: 'sig', btMkt: 'KR',
     day: 0,
     cfg: Object.assign({}, ENGINE.DEFAULT_CFG, store.get('cfg', {})),
-    seedKR: store.get('seedKR', 1000000), seedUS: store.get('seedUS', 0), fx: store.get('fx', 1360),
+    seedKR: store.get('seedKR', 1000000), seedUS: store.get('seedUS', 0), fx: store.get('fx', 1360), seedLog: store.get('seedLog', []),
     capPct: store.get('capPct', 30), fractional: store.get('fractional', false), entry: {},
     strat: Object.assign({ KR: 'pullback', US: 'trend' }, store.get('strat', {})), bt: {}, trades: [],
     rate: {}
@@ -2204,7 +2223,7 @@ const DEMO = (() => {
       text: '[' + (m === 'KR' ? '국장' : '미장') + ' ' + r.rank + '순위] ' + nm + ' — 다음 거래일 ' + how + ' · ' + fmtQ(p.qty, p.frac) + '주 · 체결되면 손절 감시주문 ' + P(p.sl) + (p.breakeven ? ' · +' + Math.round((p.breakeven - 1) * 100) + '% 오르면 손절가를 산 가격으로' : '') + (Sx.exitText ? ' · ' + Sx.exitText + '하면 다음 날 시가 매도' : '') + ' · 익절 목표 없음' };
   }
   function ownTodo() {
-    const it = (state.own && state.own.items) || []; if (!it.length) return '';
+    const it = ((state.own && state.own.items) || []).filter(o => !o.closedAt); if (!it.length) return '';
     return '<div class="owntodo"><div class="label" style="margin-top:8px">오래 들고 있는 종목</div>' + it.map(o => { const r = ownCheck(o), m = o.market;
       if (r.none) return '<button type="button" class="ot-row" data-ownjump="' + o.id + '"><b>' + esc(o.name || o.symbol) + '</b><span class="note">시세 대기</span><span class="ot-go">›</span></button>';
       return '<button type="button" class="ot-row" data-ownjump="' + o.id + '" data-cur="' + m + '"><b>' + esc(r.name) + '</b><span class="verdict ' + r.cls + '">' + r.v + '</span><span class="num">' + fmtP(r.C, m) + (r.ret != null ? ' <span class="' + (r.ret >= 0 ? 'c-up' : 'c-down') + '">' + (r.ret >= 0 ? '+' : '') + fmtN(r.ret * 100, 1) + '%</span>' : '') + '</span><span class="note">청산선 <b class="c-down num">' + fmtP(r.trail, m) + '</b></span><span class="ot-go">›</span></button>'; }).join('') +
@@ -2830,7 +2849,36 @@ const DEMO = (() => {
     return saveChain;
   }
   // 설정(시드·전략·세부 설정) 연동
-  const settingsObj = () => ({ seedKR: state.seedKR, seedUS: state.seedUS, fx: state.fx, capPct: state.capPct, fractional: state.fractional, strat: state.strat, stratV2: true, cfg: state.cfg, updatedAt: store.get('settingsTs', '') });
+  const settingsObj = () => ({ seedKR: state.seedKR, seedUS: state.seedUS, seedLog: state.seedLog, fx: state.fx, capPct: state.capPct, fractional: state.fractional, strat: state.strat, stratV2: true, cfg: state.cfg, updatedAt: store.get('settingsTs', '') });
+  // ---------- 운용 자산(시드) 자동 반영: 판 금액·손익을 더하고 빼며 기록 ----------
+  function applySeed(m, amt, note, ref) {
+    amt = Math.round(amt || 0); if (!amt) return 0;
+    const k = m === 'KR' ? 'seedKR' : 'seedUS', before = state[k], after = Math.max(0, before + amt);
+    state[k] = after; store.set(k, after);
+    state.seedLog = [...(state.seedLog || []), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: todayKST(), m, amt: after - before, before, after, note, ref }].slice(-200);
+    store.set('seedLog', state.seedLog); refreshInputs(); state.bt = {}; pushSettings();
+    return after - before;
+  }
+  function undoSeed(pred) {   // 조건에 맞는 기록을 지우고 그만큼 되돌림
+    const hit = (state.seedLog || []).filter(pred); if (!hit.length) return 0;
+    for (const e of hit) { const k = e.m === 'KR' ? 'seedKR' : 'seedUS'; state[k] = Math.max(0, state[k] - e.amt); store.set(k, state[k]); }
+    state.seedLog = state.seedLog.filter(e => !pred(e)); store.set('seedLog', state.seedLog); refreshInputs(); state.bt = {}; pushSettings();
+    return hit.reduce((a, e) => a + e.amt, 0);
+  }
+  const wonS = v => (v >= 0 ? '+' : '−') + fmtInt(Math.abs(Math.round(v))) + '원';
+  const seedName = m => m === 'KR' ? '국장 운용 자산' : '미장 운용 자산';
+  function renderSeedLog() {
+    const el = $('seedLogBox'); if (!el) return;
+    const L = (state.seedLog || []).slice().reverse();
+    const sum = m => (state.seedLog || []).filter(e => e.m === m).reduce((a, e) => a + e.amt, 0);
+    el.innerHTML = '<div class="seedcur"><div><span class="label">국장 운용 자산</span><b class="num">' + fmtInt(state.seedKR) + '원</b>' + (sum('KR') ? '<span class="' + (sum('KR') >= 0 ? 'c-up' : 'c-down') + '">기록으로 ' + wonS(sum('KR')) + '</span>' : '') + '</div>' +
+      '<div><span class="label">미장 운용 자산</span><b class="num">' + fmtInt(state.seedUS) + '원</b>' + (sum('US') ? '<span class="' + (sum('US') >= 0 ? 'c-up' : 'c-down') + '">기록으로 ' + wonS(sum('US')) + '</span>' : '') + '</div></div>' +
+      (L.length ? '<div class="seedwrap"><table class="list seedtbl"><thead><tr><th>날짜</th><th>내용</th><th class="r">변화</th><th class="r">반영 후</th><th></th></tr></thead><tbody>' + L.slice(0, 12).map(e => '<tr><td class="num">' + e.date.slice(5).replace('-', '/') + '</td><td>' + esc(e.note || '') + '</td><td class="r num ' + (e.amt >= 0 ? 'c-up' : 'c-down') + '">' + wonS(e.amt) + '</td><td class="r num">' + fmtInt(e.after) + '</td><td class="r"><button type="button" class="ghost savedbtn" data-seedundo="' + e.id + '">되돌리기</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">아직 반영된 매매가 없습니다. 보유 종목이나 매매일지에서 판 기록을 저장하면 판 금액·손익이 여기 쌓이고 운용 자산(살 수량 계산의 기준)이 바뀝니다.</div>');
+    for (const b of el.querySelectorAll('[data-seedundo]')) b.onclick = () => {
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '한 번 더'; return; }
+      const v = undoSeed(e => e.id === b.dataset.seedundo); run(); renderSeedLog(); toast('운용 자산을 ' + wonS(-v) + ' 되돌렸습니다 (매매 기록 자체는 그대로)');
+    };
+  }
   async function remoteSettings() {
     if (backend() === 'github') return (await ghRead('settings.json')).data;
     if (backend() === 'server') return await api('/api/settings');
@@ -2856,6 +2904,7 @@ const DEMO = (() => {
   function applySettings(o) {
     if (!o || !o.updatedAt || o.updatedAt <= store.get('settingsTs', '')) return false;
     for (const k of ['seedKR', 'seedUS', 'fx', 'capPct']) if (typeof o[k] === 'number') { state[k] = o[k]; store.set(k, o[k]); }
+    if (Array.isArray(o.seedLog)) { state.seedLog = o.seedLog; store.set('seedLog', o.seedLog); }
     if (typeof o.fractional === 'boolean') { state.fractional = o.fractional; store.set('fractional', o.fractional); }
     if (o.strat && o.stratV2) state.strat = validStrat(o.strat);
     if (o.cfg) { state.cfg = Object.assign({}, ENGINE.DEFAULT_CFG, o.cfg); store.set('cfg', state.cfg); }
@@ -3029,27 +3078,79 @@ const DEMO = (() => {
   }
   function renderOwn() {
     const el = $('ownList'); if (!el) return;
-    const items = state.own.items;
-    if (!items.length) { el.innerHTML = '<div class="empty">아직 넣은 종목이 없습니다. [종목 넣기]로 오래 들고 있는 종목을 넣어 보세요.</div>'; return; }
+    const items = state.own.items.filter(o => !o.closedAt), closed = state.own.items.filter(o => o.closedAt);
+    const closedHtml = closed.length ? '<details class="why" style="margin:0 16px 14px"><summary>다 판 보유 종목 ' + closed.length + '개</summary><table class="list"><thead><tr><th>종목</th><th>판 날</th><th class="r">실현 손익</th><th></th></tr></thead><tbody>' + closed.map(o => { const pl = (o.sales || []).reduce((a, s) => a + (s.pnl || 0), 0); return '<tr><td>' + esc(o.name || o.symbol) + '</td><td class="num">' + esc(o.closedAt) + '</td><td class="r num ' + (pl >= 0 ? 'c-up' : 'c-down') + '">' + (o.market === 'KR' ? wonS(pl) : (pl >= 0 ? '+$' : '−$') + fmtN(Math.abs(pl), 2)) + '</td><td class="r"><button type="button" class="ghost savedbtn" data-owndel="' + o.id + '">삭제</button></td></tr>'; }).join('') + '</tbody></table></details>' : '';
+    if (!items.length) { el.innerHTML = '<div class="empty">들고 있는 종목이 없습니다. [종목 넣기]로 이미 들고 있는 종목을 넣어 보세요.</div>' + closedHtml; bindOwnCards(el); return; }
     el.innerHTML = items.map(o => {
       const r = ownCheck(o), m = o.market, P = v => fmtP(v, m);
-      if (r.none) return '<div class="poscard"><div class="pchead"><b class="pname">' + esc(o.name || o.symbol) + '</b><button type="button" class="ghost savedbtn" data-owndel="' + o.id + '">삭제</button></div><div class="alert info">' + (o.extra ? '시세를 기다리는 중입니다. GitHub이 이 종목 시세를 받으면(요청 후 몇 분 · 또는 평일 자동 수집 때) 판정이 나옵니다.' + (ghCfg() ? ' <button type="button" class="linkbtn" data-ownre="' + o.id + '">시세 다시 요청</button>' : ' GitHub 연결이 필요합니다.') : '시세가 없는 종목입니다. 증권사 차트에서 고점 종가 −25%를 청산선으로 쓰세요.') + '</div></div>';
+      if (r.none) return '<div class="poscard own" id="own-' + o.id + '"><div class="pchead"><b class="pname">' + esc(o.name || o.symbol) + '</b></div><div class="alert info">' + (o.extra ? '시세를 기다리는 중입니다. GitHub이 이 종목 시세를 받으면(요청 후 몇 분 · 또는 평일 자동 수집 때) 판정이 나옵니다.' + (ghCfg() ? ' <button type="button" class="linkbtn" data-ownre="' + o.id + '">시세 다시 요청</button>' : ' GitHub 연결이 필요합니다.') : '시세가 없는 종목입니다. 증권사 차트에서 고점 종가 −25%를 청산선으로 쓰세요.') + '</div>' + ownActs(o, null) + '</div>';
       const val = o.qty > 0 ? r.C * o.qty : null;
       return '<div class="poscard own" id="own-' + o.id + '" data-cur="' + m + '"><div class="pchead"><div><b class="pname">' + esc(r.name) + '</b> <span class="note">' + (m === 'KR' ? '국장 ' + o.symbol : '미장') + (o.date ? ' · ' + o.date + ' 매수' : '') + (o.qty > 0 ? ' · ' + fmtQ(o.qty, o.qty % 1 !== 0) + '주' : '') + '</span></div>' +
-        '<div class="row" style="gap:6px"><span class="verdict big ' + r.cls + '">' + r.v + '</span><button type="button" class="ghost savedbtn" data-owndel="' + o.id + '">삭제</button></div></div>' +
+        '<div class="row" style="gap:6px"><span class="verdict big ' + r.cls + '">' + r.v + '</span></div></div>' +
         '<div class="alert ' + (r.cls === 'no' ? 'stop' : r.cls === 'tp' ? 'tp' : r.cls === 'time' ? 'time' : 'ok') + '"><b>지금 할 일</b>' + r.todo + '</div>' +
         lvBox(m, [
           ['현재가 · ' + r.date.slice(5).replace('-', '/'), P(r.C), r.ret != null ? '<span class="' + (r.ret >= 0 ? 'c-up' : 'c-down') + '">산 가격 ' + P(o.buy) + ' 대비 ' + (r.ret >= 0 ? '+' : '') + fmtN(r.ret * 100, 1) + '%</span>' + (val ? ' · 평가 ' + (m === 'KR' ? korWon(val) : '$' + fmtInt(val)) : '') : ''],
           [r.cls === 'tp' ? '남은 수량 청산선 (종가)' : '최종 청산선 (종가)', P(r.trail), r.cls === 'tp' ? '20일선 · 고점 종가 −25% 중 높은 값' : '고점 종가 ' + P(r.pk) + ' (' + r.pkD.slice(5).replace('-', '/') + ') × 0.75' + (r.pkH > r.pk ? ' · 장중 최고가 ' + P(r.pkH) + '는 쓰지 않음(종가 기준)' : ''), 'down'],
           ['200일선과의 거리', (r.ext >= 1 ? '+' : '') + fmtN((r.ext - 1) * 100, 0) + '%', '200일선 ' + P(r.m200) + ' · 과열 기준 +120%(2.2배)', r.ext >= 2.2 ? 'up' : ''],
           ['50일선 · 20일선', P(r.m50) + ' · ' + P(r.m20), '52주 고가 ' + P(r.hi52) + ' 대비 ' + fmtN((r.C / r.hi52 - 1) * 100, 1) + '%']
-        ]) +
+        ]) + ownActs(o, r) +
         '</div>';
-    }).join('') + '<div class="note" style="padding:0 16px 14px">판정 규칙: ① 종가 ≤ 고점 종가 −25% → 정리 ② 200일선 아래 + 200일선 하락 → 정리 검토 ③ 200일선의 2.2배 이상 → 일부 익절 ④ 1.7배 이상 → 과열 주의 ⑤ 50일선·200일선 아래 → 주의 ⑥ 그 밖 → 계속 보유. 매일 종가로 다시 계산합니다. 근거는 [사용법] 탭 "오래 들고 있는 종목" 참고.</div>';
+    }).join('') + closedHtml + '<div class="note" style="padding:0 16px 14px">판정 규칙: ① 종가 ≤ 고점 종가 −25% → 정리 ② 200일선 아래 + 200일선 하락 → 정리 검토 ③ 200일선의 2.2배 이상 → 일부 익절 ④ 1.7배 이상 → 과열 주의 ⑤ 50일선·200일선 아래 → 주의 ⑥ 그 밖 → 계속 보유. 매일 종가로 다시 계산합니다. 근거는 [사용법] 탭 "오래 들고 있는 종목" 참고.</div>';
+    bindOwnCards(el);
+  }
+  function ownActs(o, r) {
+    return '<div class="ownacts"><button type="button" class="primary" data-osell="' + o.id + '">' + (r && r.cls === 'tp' ? '일부 판 기록' : r && r.cls === 'no' ? '판 기록 (정리)' : '판 기록') + '</button><button type="button" data-obuy="' + o.id + '">더 산 기록</button><button type="button" class="ghost" data-owndel="' + o.id + '">삭제</button></div><div class="posform ownform" data-oform="' + o.id + '" hidden></div>';
+  }
+  function bindOwnCards(el) {
+    const touch = o => { o.editedAt = new Date().toISOString(); };
     for (const btn of el.querySelectorAll('[data-ownre]')) btn.onclick = async () => { const o = state.own.items.find(x => x.id === btn.dataset.ownre); if (o && await addWatch(o.market, o.symbol)) toast('시세 수집을 다시 요청했습니다'); };
     for (const btn of el.querySelectorAll('[data-owndel]')) btn.onclick = () => {
       if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = '한 번 더 누르면 삭제'; return; }
-      state.own.items = state.own.items.filter(x => x.id !== btn.dataset.owndel); state.own.deleted = [...(state.own.deleted || []), btn.dataset.owndel]; saveOwn(); renderOwn(); renderTodo();
+      const id = btn.dataset.owndel; state.own.items = state.own.items.filter(x => x.id !== id); state.own.deleted = [...(state.own.deleted || []), id];
+      const v = undoSeed(e => e.ref === id); saveOwn(); run(); renderOwn(); renderSeedLog(); renderTodo(); if (v) toast('운용 자산 반영분 ' + wonS(-v) + '도 되돌렸습니다');
+    };
+    for (const btn of el.querySelectorAll('[data-osell],[data-obuy]')) btn.onclick = () => {
+      const sell = !!btn.dataset.osell, id = btn.dataset.osell || btn.dataset.obuy, o = state.own.items.find(x => x.id === id); if (!o) return;
+      const f = el.querySelector('[data-oform="' + id + '"]'); if (!f.hidden && f.dataset.kind === (sell ? 's' : 'b')) { f.hidden = true; return; }
+      const r = ownCheck(o), m = o.market, cur = r.none ? '' : r.C, unit = m === 'KR' ? '원' : '$';
+      const dq = sell ? (o.qty > 0 ? (r.cls === 'tp' ? (o.qty % 1 === 0 ? Math.max(1, Math.floor(o.qty / 2)) : +(o.qty / 2).toFixed(4)) : o.qty) : '') : '';
+      f.dataset.kind = sell ? 's' : 'b'; f.hidden = false;
+      f.innerHTML = '<label class="field"><span>' + (sell ? '판' : '산') + ' 날</span><input type="date" data-o="date" value="' + todayKST() + '"></label>' +
+        '<label class="field"><span>' + (sell ? '판' : '산') + ' 가격 (' + unit + ')</span><input type="number" step="any" data-o="price" value="' + cur + '"' + (m === 'KR' ? ' data-won' : '') + '></label>' +
+        '<label class="field"><span>' + (sell ? '판 수량' + (o.qty > 0 ? ' (가진 ' + fmtQ(o.qty, o.qty % 1 !== 0) + '주)' : '') : '산 수량') + '</span><input type="number" step="any" data-o="qty" value="' + dq + '"></label>' +
+        (sell ? '<div class="radioline"><span class="label">운용 자산(시드)에 어떻게 반영할까요?</span>' +
+          '<label><input type="radio" name="osm' + id + '" value="proc" checked><span><b>판 금액 전부 더하기</b> — 이 종목은 전략 운용 자산 밖에서 산 것이고, 판 돈을 전략에 쓸 때</span></label>' +
+          '<label><input type="radio" name="osm' + id + '" value="pnl"><span><b>손익만 더하기</b> — 이 종목도 이미 운용 자산 안에 포함돼 있을 때</span></label>' +
+          '<label><input type="radio" name="osm' + id + '" value="none"><span>반영 안 함</span></label></div>'
+          : '<label class="chkline" style="grid-column:1/-1"><input type="checkbox" data-o="seed"><span>산 금액을 <b>' + seedName(m) + '</b>에서 빼기 (전략 돈으로 샀을 때만)</span></label>') +
+        '<div class="note" data-o="pv" style="grid-column:1/-1"></div>' +
+        '<div class="row"><button type="button" class="primary" data-o="ok">저장</button><button type="button" class="ghost" data-o="cancel">닫기</button></div>';
+      const g = n => f.querySelector('[data-o="' + n + '"]'), mode = () => sell ? (f.querySelector('input[name="osm' + id + '"]:checked') || {}).value : (g('seed').checked ? 'buy' : 'none');
+      const calc = () => { const p = +g('price').value, q = +g('qty').value; if (!(p > 0 && q > 0)) return null; const c = (m === 'KR' ? state.cfg.costKR : state.cfg.costUS) / 100;
+        const proceeds = p * q * (1 - c / 2), pnl = (p - o.buy) * q - (p + o.buy) / 2 * q * c, k = m === 'KR' ? 1 : state.fx, md = mode();
+        const seedAmt = md === 'proc' ? proceeds * k : md === 'pnl' ? pnl * k : md === 'buy' ? -p * q * (1 + c / 2) * k : 0; return { p, q, proceeds, pnl, seedAmt }; };
+      const pv = () => { const x = calc(); if (!x) { g('pv').textContent = ''; return; } const P = v => fmtP(v, m), seed = m === 'KR' ? state.seedKR : state.seedUS;
+        g('pv').innerHTML = (sell ? '판 금액 ' + (m === 'KR' ? fmtInt(x.proceeds) + '원' : '$' + fmtN(x.proceeds, 2)) + ' · 실현 손익 <b class="' + (x.pnl >= 0 ? 'c-up' : 'c-down') + '">' + (m === 'KR' ? wonS(x.pnl) : (x.pnl >= 0 ? '+$' : '−$') + fmtN(Math.abs(x.pnl), 2)) + '</b> (산 가격 ' + P(o.buy) + ' 기준, 수수료·세금 추정 차감)' : '새 평단 <b>' + P(o.qty > 0 ? (o.buy * o.qty + x.p * x.q) / (o.qty + x.q) : x.p) + '</b>') +
+          (x.seedAmt ? '<br>' + seedName(m) + ' ' + fmtInt(seed) + '원 → <b>' + fmtInt(Math.max(0, seed + Math.round(x.seedAmt))) + '원</b> (' + wonS(x.seedAmt) + ')' : ''); };
+      f.oninput = pv; f.onchange = pv; pv();
+      g('cancel').onclick = () => { f.hidden = true; };
+      g('ok').onclick = () => {
+        const x = calc(); if (!x) { toast('가격과 수량을 넣어 주세요'); return; }
+        if (sell && o.qty > 0 && x.q > o.qty + 1e-9) { toast('가진 수량보다 많이 팔 수 없습니다'); return; }
+        const nm = o.name || o.symbol, d = g('date').value || todayKST();
+        const sAmt = x.seedAmt ? applySeed(m, x.seedAmt, nm + (sell ? ' ' + fmtQ(x.q, x.q % 1 !== 0) + '주 판 ' + (mode() === 'proc' ? '금액' : '손익') : ' ' + fmtQ(x.q, x.q % 1 !== 0) + '주 추가 매수'), o.id) : 0;
+        if (sell) {
+          o.sales = [...(o.sales || []), { date: d, price: x.p, qty: x.q, pnl: Math.round(x.pnl * 100) / 100, seed: sAmt || undefined }];
+          if (o.qty > 0) o.qty = +(o.qty - x.q).toFixed(4);
+          if (!(o.qty > 0)) { o.qty = 0; o.closedAt = d; }
+        } else {
+          o.buys = [...(o.buys || []), { date: d, price: x.p, qty: x.q, seed: sAmt || undefined }];
+          if (o.qty > 0) o.buy = Math.round((o.buy * o.qty + x.p * x.q) / (o.qty + x.q) * 100) / 100; else o.buy = x.p;
+          o.qty = +((o.qty || 0) + x.q).toFixed(4);
+        }
+        touch(o); saveOwn(); run(); renderOwn(); renderSeedLog(); renderTodo();
+        toast(nm + (sell ? (o.closedAt ? ' 다 판 것으로 기록했습니다' : ' 판 기록을 저장했습니다 · 남은 ' + fmtQ(o.qty, o.qty % 1 !== 0) + '주') : ' 추가 매수를 기록했습니다 · 평단 ' + fmtP(o.buy, m)) + (sAmt ? ' · ' + seedName(m) + ' ' + wonS(sAmt) : ''));
+      };
     };
   }
   function bindOwn() {
@@ -3090,7 +3191,7 @@ const DEMO = (() => {
   bindOwn();
   { const sb = $('setupBox'); let o = false; try { o = localStorage.getItem('sy_setupOpen') === '1'; } catch {} sb.open = o; sb.ontoggle = () => { try { localStorage.setItem('sy_setupOpen', sb.open ? '1' : '0'); } catch {} }; }
   function renderPositions() {
-    renderPosBadge(); renderOwn();
+    renderPosBadge(); renderOwn(); renderSeedLog();
     { const np = !state.trades.some(t => t.status === 'planned'), nd = !state.trades.some(t => t.status === 'closed');
       $('pendPanel').hidden = np; for (const id of ['statPanel', 'monthPanel', 'donePanel']) $(id).hidden = nd; $('doneHint').hidden = !nd; }
     const pend = state.trades.filter(t => t.status === 'planned').sort((a, b) => a.signalDate !== b.signalDate ? (a.signalDate < b.signalDate ? 1 : -1) : (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
@@ -3201,26 +3302,32 @@ const DEMO = (() => {
           '<label class="field"><span>사유</span><select data-g="why">' + Object.entries(REASONS).map(([k, v]) => '<option value="' + k + '"' + (k === why ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
           '<label class="field" style="grid-column:1/-1"><span>메모 (선택 · 왜 팔았는지, 감정 상태 등)</span><input type="text" data-g="memo" maxlength="200"></label>' +
           '<label class="chkline" style="grid-column:1/-1"><input type="checkbox" data-g="rule"' + (a0 || kind === 'tp1' ? ' checked' : '') + '><span><b>원칙대로 팔았다</b> — 위 알림(손절가·익절가·청산 조건)에 따라 판 경우만 체크. 알림 없이 겁이 나서 또는 욕심에 판 경우는 체크하지 마세요.</span></label>' +
+          '<label class="chkline" style="grid-column:1/-1"><input type="checkbox" data-g="seed" checked><span>실현 손익을 <b>' + seedName(tr.market) + '</b>에 반영 <span class="note" data-g="seedpv"></span></span></label>' +
           '<div class="row"><button type="button" class="primary" data-g="ok">저장</button><button type="button" data-g="cancel">닫기</button></div>';
         const g = n => form.querySelector('[data-g="' + n + '"]');
+        const pnlKRW = (p, qq) => { const c = (tr.market === 'KR' ? state.cfg.costKR : state.cfg.costUS) / 100, v = ((p - tr.fill) - (p + tr.fill) / 2 * c) * qq; return tr.market === 'KR' ? v : v * state.fx; };
+        const spv = () => { const p = parseFloat(g('price').value), qq = parseFloat(g('qty').value); if (!(p > 0 && qq > 0)) { g('seedpv').textContent = ''; return; } const v = pnlKRW(p, qq), cur = tr.market === 'KR' ? state.seedKR : state.seedUS; g('seedpv').innerHTML = '· 실현 손익 <b class="' + (v >= 0 ? 'c-up' : 'c-down') + '">' + wonS(v) + '</b> (수수료·세금 ' + (tr.market === 'KR' ? state.cfg.costKR : state.cfg.costUS) + '% 뺀 추정) → ' + fmtInt(cur) + '원 → <b>' + fmtInt(Math.max(0, cur + Math.round(v))) + '원</b>'; };
+        g('price').addEventListener('input', spv); g('qty').addEventListener('input', spv); spv();
         g('cancel').onclick = () => { form.hidden = true; };
         g('ok').onclick = async () => {
           const d = g('date').value, p = parseFloat(g('price').value), qq = parseFloat(g('qty').value), w = g('why').value;
           if (!d || !(p > 0) || !(qq > 0)) { toast('날짜, 가격, 수량을 확인하세요'); return; }
           if (qq > remQty(tr) + 1e-9) { toast('남은 수량보다 많이 팔 수 없습니다'); return; }
-          tr.events = tr.events || []; tr.events.push({ date: d, price: p, qty: qq, reason: w, rule: g('rule').checked, memo: g('memo').value.trim() || undefined });
+          const sAmt = g('seed').checked ? applySeed(tr.market, pnlKRW(p, qq), (tr.market === 'KR' ? tr.name : tr.symbol) + ' ' + (REASONS[w] || '매도') + ' ' + fmtQ(qq, qq % 1 !== 0) + '주 (손익)', tr.id) : 0;
+          tr.events = tr.events || []; tr.events.push({ date: d, price: p, qty: qq, reason: w, rule: g('rule').checked, memo: g('memo').value.trim() || undefined, seed: sAmt || undefined });
           tr.sold = +((tr.sold || 0) + qq).toFixed(4);
           if (w === 'tp1' && !tr.stage) { tr.stage = 1; tr.stageDate = d; }
           if (remQty(tr) <= 1e-9) { tr.status = 'closed'; tr.closeDate = d; delete tr.rule; tr.rule = ruleOf(tr); }
-          await saveTrades(); renderPositions();
-          toast(tr.status === 'closed' ? '다 팔았습니다. 매매 일지에 기록했습니다' : w === 'tp1' ? '1차 익절을 기록했습니다. 남은 수량의 손절가를 ' + fmtP(tr.fill, tr.market) + '(본절)로 올리세요' : '매도를 기록했습니다');
+          await saveTrades(); run(); renderPositions();
+          if (sAmt) toast(seedName(tr.market) + ' ' + wonS(sAmt) + ' 반영 → ' + fmtInt(tr.market === 'KR' ? state.seedKR : state.seedUS) + '원');
+          else toast(tr.status === 'closed' ? '다 팔았습니다. 매매 일지에 기록했습니다' : w === 'tp1' ? '1차 익절을 기록했습니다. 남은 수량의 손절가를 ' + fmtP(tr.fill, tr.market) + '(본절)로 올리세요' : '매도를 기록했습니다');
         };
       };
       card.querySelector('[data-act="tp1"]')?.addEventListener('click', () => openForm('tp1'));
       card.querySelector('[data-act="sell"]').onclick = () => openForm('sell');
       const del = card.querySelector('[data-act="del"]');
       del.onclick = async () => {
-        if (del.dataset.armed) { state.trades = state.trades.filter(t => t !== tr); await saveTrades(); renderPositions(); toast('삭제했습니다'); return; }
+        if (del.dataset.armed) { state.trades = state.trades.filter(t => t !== tr); const v = undoSeed(e => e.ref === tr.id); await saveTrades(); run(); renderPositions(); toast('삭제했습니다' + (v ? ' · 운용 자산 반영분 ' + wonS(-v) + ' 되돌림' : '')); return; }
         del.dataset.armed = '1'; del.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = '삭제'; } }, 3000);
       };
     }
