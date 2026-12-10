@@ -465,6 +465,18 @@ details.why summary{font-size:13px}
 #summary .chip.hit b{color:var(--accent)}
 details.calcbox>summary{cursor:pointer}
 details.calcbox[open]>summary{margin-bottom:6px}
+button.ot-row{font:inherit;text-align:left;width:100%;border:1px solid transparent;cursor:pointer;color:var(--ink)}
+button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
+.ot-row .ot-go{margin-left:auto;font-size:20px;line-height:1;color:var(--muted)}
+.poscard.own{scroll-margin-top:110px}
+@keyframes ownflash{0%{background:var(--accent-soft)}100%{background:transparent}}
+.poscard.flash{animation:ownflash 1.6s ease-out}
+.syncchip{font-size:12.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.syncchip.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.syncchip.off{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.qrbox{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.qrimg{background:#fff;padding:8px;border-radius:10px;width:min(260px,100%)}
+.qrimg img{width:100%;height:auto;display:block;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap"><header class="top"><div><h1>삼역호전 스캐너 사용설명서</h1><p class="lede">설치부터 매일 쓰는 법, 업데이트, 문제 해결까지</p></div></header><div class="panel guide"><h2>쓰는 방법은 세 가지예요</h2>
 <div class="twoway">
@@ -687,6 +699,7 @@ details.calcbox[open]>summary{margin-bottom:6px}
 </ul>
 <div class="caution">한계: 검증한 종목은 "지금" 시총 상위·S&amp;P 500에 남아 있는 종목이라, 오른 뒤 망해서 빠진 종목이 없습니다(생존 편향). 그래서 "계속 보유"가 실제보다 좋아 보입니다. 끝까지 들고 가기보다 청산선을 지키는 쪽을 기본으로 둔 이유입니다. 과거 결과가 미래를 보장하지 않습니다.</div>
 <h2>여러 기기에서 같은 기록 쓰기</h2>
+<p><b>가장 쉬운 방법:</b> PC에서 먼저 연결한 뒤 화면 위 <b>[PC·폰 연동 중]</b> → [QR 보기]를 누르고 휴대폰 카메라로 찍으면, 휴대폰에서 앱이 열리면서 토큰 입력 없이 바로 연결됩니다. 주문 기록 · 설정 · 순자산 · 보유 종목 점검 · SOXL P 기록이 30초마다(앱을 다시 열 때도) 서로 맞춰집니다. 두 기기에서 따로 넣은 보유 종목은 합쳐지고, 한쪽에서 지우면 다른 쪽에서도 지워집니다.</p>
 <ul>
   <li>위 "기록 저장소 연결"을 각 기기에서 한 번씩 하면, 집에서 저장하거나 체결 처리한 종목이 회사 PC나 휴대폰에도 그대로 보입니다. 반대도 마찬가지입니다.</li>
   <li>운용 자산, 전략 선택, 세부 설정, 순자산 기록, 월간 복기 메모도 함께 맞춰집니다.</li>

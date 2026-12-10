@@ -475,6 +475,12 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 .poscard.own{scroll-margin-top:110px}
 @keyframes ownflash{0%{background:var(--accent-soft)}100%{background:transparent}}
 .poscard.flash{animation:ownflash 1.6s ease-out}
+.syncchip{font-size:12.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.syncchip.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.syncchip.off{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.qrbox{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.qrimg{background:#fff;padding:8px;border-radius:10px;width:min(260px,100%)}
+.qrimg img{width:100%;height:auto;display:block;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -485,6 +491,7 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
       <p class="lede sigonly">오늘 살 종목, 살 수량, 손절가와 익절가를 정해진 규칙대로 계산합니다.</p>
     </div>
     <div class="status" id="status"></div>
+    <button type="button" class="syncchip" id="syncChip" hidden></button>
   </header>
 
   <div class="banner" id="demoBanner" hidden>
@@ -1054,6 +1061,7 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 </ul>
 <div class="caution">한계: 검증한 종목은 "지금" 시총 상위·S&amp;P 500에 남아 있는 종목이라, 오른 뒤 망해서 빠진 종목이 없습니다(생존 편향). 그래서 "계속 보유"가 실제보다 좋아 보입니다. 끝까지 들고 가기보다 청산선을 지키는 쪽을 기본으로 둔 이유입니다. 과거 결과가 미래를 보장하지 않습니다.</div>
 <h2>여러 기기에서 같은 기록 쓰기</h2>
+<p><b>가장 쉬운 방법:</b> PC에서 먼저 연결한 뒤 화면 위 <b>[PC·폰 연동 중]</b> → [QR 보기]를 누르고 휴대폰 카메라로 찍으면, 휴대폰에서 앱이 열리면서 토큰 입력 없이 바로 연결됩니다. 주문 기록 · 설정 · 순자산 · 보유 종목 점검 · SOXL P 기록이 30초마다(앱을 다시 열 때도) 서로 맞춰집니다. 두 기기에서 따로 넣은 보유 종목은 합쳐지고, 한쪽에서 지우면 다른 쪽에서도 지워집니다.</p>
 <ul>
   <li>위 "기록 저장소 연결"을 각 기기에서 한 번씩 하면, 집에서 저장하거나 체결 처리한 종목이 회사 PC나 휴대폰에도 그대로 보입니다. 반대도 마찬가지입니다.</li>
   <li>운용 자산, 전략 선택, 세부 설정, 순자산 기록, 월간 복기 메모도 함께 맞춰집니다.</li>
@@ -2858,7 +2866,7 @@ const DEMO = (() => {
   // 다른 기기에서 바뀐 내용 가져오기 (화면을 보고 있을 때만)
   async function pullRemote() {
     if (backend() === 'browser' || document.visibilityState !== 'visible') return;
-    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.posform, .syncbody')) return;
+    { const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.closest && ae.closest('.posform, .syncbody')) return; }
     let changed = false;
     try {
       const t = await remoteTrades();
@@ -2871,8 +2879,17 @@ const DEMO = (() => {
     } catch {}
     try { if (applySettings(await remoteSettings())) { run(); toast('다른 기기에서 바꾼 설정을 반영했습니다'); } } catch {}
     if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#viewNet, #jMonth'))) try { const r = await remoteLedger(); if (r && ledgerSig(mergeLedger(state.ledger, r)) !== ledgerSig(state.ledger)) { state.ledger = mergeLedger(state.ledger, r); store.set('ledger', state.ledger); if (applyAutoSeed()) run(); if (state.tab === 'net') renderNet(); if (state.tab === 'pos') renderPositions(); } } catch {}
+    try { if (await loadOwn()) { renderTodo(); if (state.tab === 'pos') renderOwn(); toast('다른 기기에서 바꾼 보유 종목을 반영했습니다'); } } catch {}
+    try { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#viewP')) && await loadP()) { if (state.tab === 'p') renderP(); } } catch {}
     if (changed) { renderPosBadge(); renderTable(); renderDetail(); if (state.tab === 'pos') renderPositions(); toast('다른 기기의 주문 기록을 반영했습니다'); }
     if (state.tab === 'pos') renderSyncStatus();
+  }
+  function renderSyncChip() {
+    const c = $('syncChip'); if (!c) return;
+    if (!(local.on || site)) { c.hidden = true; return; }
+    const g = ghCfg(); c.hidden = false; c.className = 'syncchip ' + (g ? 'on' : 'off');
+    c.textContent = g ? 'PC·폰 연동 중' : '연동 안 됨 · 이 기기에만 저장';
+    c.onclick = () => { setTab('pos'); renderSync(true); $('syncPanel').scrollIntoView({ behavior: 'smooth' }); };
   }
   // 연동 패널 (GitHub 비공개 저장소)
   function renderSyncStatus() {
@@ -2894,6 +2911,7 @@ const DEMO = (() => {
       '<div class="calc"><label class="field"><span>기록 저장소 (아이디/저장소)</span><input type="text" id="ghRepo" value="' + esc(defRepo) + '" placeholder="아이디/samyeok-records"></label>' +
       '<label class="field"><span>토큰</span><input type="password" id="ghToken" value="" placeholder="' + (g ? '저장됨 (바꿀 때만 입력)' : 'github_pat_로 시작') + '" autocomplete="off"></label>' +
       '<button type="button" class="primary" id="ghConnect">연결</button>' + (g ? '<button type="button" id="ghDisconnect">연결 끊기</button>' : '') + '</div>' +
+      (g && site ? '<div class="qrbox"><div class="label">휴대폰도 연결하기 (토큰 다시 입력할 필요 없음)</div><p class="note">아래 [QR 보기]를 누르고 휴대폰 카메라로 찍으면 휴대폰에서 이 앱이 열리면서 바로 연결됩니다. QR에는 토큰이 들어 있으니 <b>다른 사람에게 보여 주거나 사진으로 남기지 마세요</b>.</p><div class="row"><button type="button" id="qrShow">QR 보기</button><button type="button" class="ghost" id="qrCopy">연결 링크 복사</button></div><div id="qrOut"></div></div>' : '') +
       '<div class="note">토큰은 이 기기 브라우저에만 저장됩니다. PC방 같은 공용 컴퓨터에서는 입력하지 마세요. 토큰을 잃어버리면 GitHub 설정에서 지우고 새로 만들면 됩니다.</div>';
     $('ghConnect').onclick = async () => {
       const repo = $('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
@@ -2913,10 +2931,20 @@ const DEMO = (() => {
       await loadTrades();
       let rs = null; try { rs = await remoteSettings(); } catch {}
       if (!applySettings(rs)) await pushSettings();
-      run(); if (state.tab === 'pos') renderPositions(); renderSync(false);
-      toast('GitHub 기록 저장소에 연결했습니다');
+      try { await loadOwn(); } catch {} try { await loadP(); } catch {}
+      run(); if (state.tab === 'pos') renderPositions(); renderSync(false); renderSyncChip();
+      toast('GitHub 기록 저장소에 연결했습니다. 이제 이 기기의 기록이 다른 기기와 함께 보입니다');
     };
-    if ($('ghDisconnect')) $('ghDisconnect').onclick = () => { store.set('gh', null); renderSync(false); toast('연결을 끊었습니다. 지금까지의 기록은 이 기기에 남아 있습니다'); };
+    const connUrl = () => location.origin + location.pathname + '#connect=' + btoa(unescape(encodeURIComponent(JSON.stringify({ r: g.repo, t: g.token }))));
+    if ($('qrShow')) $('qrShow').onclick = () => {
+      const out = $('qrOut'); if (out.innerHTML) { out.innerHTML = ''; $('qrShow').textContent = 'QR 보기'; return; }
+      const draw = () => { try { const qr = qrcode(0, 'L'); qr.addData(connUrl()); qr.make(); out.innerHTML = '<div class="qrimg">' + qr.createImgTag(6, 12) + '</div><div class="note">다 찍었으면 [QR 숨기기]를 누르세요.</div>'; $('qrShow').textContent = 'QR 숨기기'; setTimeout(() => { if (out.innerHTML) { out.innerHTML = ''; $('qrShow').textContent = 'QR 보기'; } }, 120000); } catch (e) { toast('QR을 만들지 못했습니다. [연결 링크 복사]를 쓰세요'); } };
+      if (window.qrcode) return draw();
+      const load = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = draw; s.onerror = next; document.head.appendChild(s); };
+      load('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', () => load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', () => toast('QR 도구를 불러오지 못했습니다(인터넷 확인). [연결 링크 복사]를 쓰세요')));
+    };
+    if ($('qrCopy')) $('qrCopy').onclick = async () => { try { await navigator.clipboard.writeText(connUrl()); toast('복사했습니다. 휴대폰 브라우저 주소창에 붙여 넣으세요. 메신저로 보내면 토큰이 남으니 보낸 뒤 바로 지우세요'); } catch { toast('복사하지 못했습니다'); } };
+    if ($('ghDisconnect')) $('ghDisconnect').onclick = () => { store.set('gh', null); renderSync(false); renderSyncChip(); toast('연결을 끊었습니다. 지금까지의 기록은 이 기기에 남아 있습니다'); };
   }
   const tradeFor = (m, sym, date) => state.trades.find(t => t.market === m && String(t.symbol) === String(sym) && (t.status === 'open' || (t.status === 'planned' && (!date || t.signalDate === date))));
   function planRecord(r) {
@@ -2944,21 +2972,29 @@ const DEMO = (() => {
   state.own = (store.get('own', null) || { updatedAt: '', items: [] });
   if (!Array.isArray(state.own.items)) state.own = { updatedAt: '', items: [] };
   let ownChain = Promise.resolve();
+  // 기기끼리 합치기: 종목은 id로 합치고, 어느 기기에서든 지운 id는 지움
+  function mergeOwn(a, b) {
+    a = a || {}; b = b || {}; const del = [...new Set([...(a.deleted || []), ...(b.deleted || [])])], ds = new Set(del), m = new Map();
+    for (const x of [...(a.items || []), ...(b.items || [])]) if (x && x.id && !ds.has(x.id)) { const o = m.get(x.id); if (!o || String(x.editedAt || '') > String(o.editedAt || '')) m.set(x.id, x); }
+    return { updatedAt: [a.updatedAt || '', b.updatedAt || ''].sort().pop(), items: [...m.values()].sort((x, y) => String(x.addedAt || '').localeCompare(String(y.addedAt || '')) || String(x.id).localeCompare(String(y.id))), deleted: del.slice(-300) };
+  }
+  const ownSig = o => JSON.stringify([(o.items || []).map(x => x.id + ':' + (x.editedAt || '')), (o.deleted || []).length]);
   function saveOwn() {
     state.own.updatedAt = new Date().toISOString(); store.set('own', state.own);
     ownChain = ownChain.then(async () => {
       if (backend() !== 'github') return;
-      for (let i = 0; i < 3; i++) { try { const cur = await ghRead('own.json'); if (cur.data && String(cur.data.updatedAt || '') > state.own.updatedAt) { state.own = cur.data; store.set('own', state.own); return; } await ghWrite('own.json', state.own, cur.sha, '보유 종목 점검 업데이트'); return; }
+      for (let i = 0; i < 3; i++) { try { const cur = await ghRead('own.json'); const mg = mergeOwn(cur.data, state.own); mg.updatedAt = state.own.updatedAt; if (ownSig(mg) !== ownSig(state.own)) { state.own = mg; store.set('own', mg); renderOwn(); renderTodo(); } await ghWrite('own.json', mg, cur.sha, '보유 종목 점검 업데이트'); return; }
         catch (e) { if ((e.status === 409 || e.status === 422) && i < 2) continue; toast('보유 종목 점검을 GitHub에 저장하지 못했습니다 (이 기기에는 저장됨)'); return; } }
     }).catch(() => {});
     return ownChain;
   }
   async function loadOwn() {
     if (backend() !== 'github') return false;
-    let r = null; try { r = (await ghRead('own.json')).data; } catch {}
-    if (r && Array.isArray(r.items) && String(r.updatedAt || '') > String(state.own.updatedAt || '')) { state.own = r; store.set('own', state.own); return true; }
-    if (state.own.items.length && (!r || String(r.updatedAt || '') < String(state.own.updatedAt || ''))) saveOwn();
-    return false;
+    let r; try { r = (await ghRead('own.json')).data; } catch { return false; }
+    const mg = mergeOwn(r, state.own), ch = ownSig(mg) !== ownSig(state.own);
+    if (ch) { state.own = mg; store.set('own', mg); }
+    if (!r || ownSig(mg) !== ownSig(r)) saveOwn();   // 이 기기에만 있던 종목 올리기
+    return ch;
   }
   function ownCheck(o) {
     const st = findStock(o); if (!st || st.bars.length < 210) return { none: true };
@@ -3013,7 +3049,7 @@ const DEMO = (() => {
     for (const btn of el.querySelectorAll('[data-ownre]')) btn.onclick = async () => { const o = state.own.items.find(x => x.id === btn.dataset.ownre); if (o && await addWatch(o.market, o.symbol)) toast('시세 수집을 다시 요청했습니다'); };
     for (const btn of el.querySelectorAll('[data-owndel]')) btn.onclick = () => {
       if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = '한 번 더 누르면 삭제'; return; }
-      state.own.items = state.own.items.filter(x => x.id !== btn.dataset.owndel); saveOwn(); renderOwn(); renderTodo();
+      state.own.items = state.own.items.filter(x => x.id !== btn.dataset.owndel); state.own.deleted = [...(state.own.deleted || []), btn.dataset.owndel]; saveOwn(); renderOwn(); renderTodo();
     };
   }
   function bindOwn() {
@@ -4167,6 +4203,15 @@ const DEMO = (() => {
   (async () => {
     const isLocal = await initLocal();
     const pagesData = !isLocal && await initPages();
+    // 다른 기기에서 보낸 연결 QR/링크 (#connect=...) → 토큰 저장 후 주소에서 지움
+    if (/^#connect=/.test(location.hash)) {
+      let cfg = null; try { const o = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(9))))); cfg = { repo: String(o.r || ''), token: String(o.t || '') }; } catch {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; }
+      if (cfg && /^[\w.-]+\/[\w.-]+$/.test(cfg.repo) && cfg.token) {
+        try { const info = await gh('GET', '/repos/' + cfg.repo, null, cfg); if (!info || !info.private) throw new Error('저장소 확인 실패'); store.set('gh', cfg); toast('이 기기도 연결했습니다. PC와 같은 기록이 보입니다'); }
+        catch (e) { toast('연결 링크로 연결하지 못했습니다: ' + e.message); }
+      }
+    }
     await loadTrades();
     try { await loadLedger(); } catch {}
     try { if (await loadP()) { if (state.tab === 'p') renderP(); } } catch {}
@@ -4175,7 +4220,7 @@ const DEMO = (() => {
     { const t0 = store.get('tab', 'sig'); if (['pos', 'net'].includes(t0)) setTab(t0); }
     if (isLocal || site) {
       try { applySettings(await remoteSettings()); } catch {}
-      renderSync();
+      renderSync(); renderSyncChip();
       setInterval(pullRemote, ghCfg() ? 30000 : 20000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullRemote(); });
     }
