@@ -2940,7 +2940,7 @@ const DEMO = (() => {
     } catch {}
     try { if (applySettings(await remoteSettings())) { run(); toast('다른 기기에서 바꾼 설정을 반영했습니다'); } } catch {}
     if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#viewNet, #jMonth'))) try { const r = await remoteLedger(); if (r && ledgerSig(mergeLedger(state.ledger, r)) !== ledgerSig(state.ledger)) { state.ledger = mergeLedger(state.ledger, r); store.set('ledger', state.ledger); if (applyAutoSeed()) run(); if (state.tab === 'net') renderNet(); if (state.tab === 'pos') renderPositions(); } } catch {}
-    try { if (await loadOwn()) { renderTodo(); if (state.tab === 'pos') renderOwn(); toast('다른 기기에서 바꾼 보유 종목을 반영했습니다'); } } catch {}
+    try { if (await loadOwn()) { renderTodo(); if (state.tab === 'pos' && !document.querySelector('.ownform:not([hidden]), #ownForm:not([hidden])')) renderOwn(); toast('다른 기기에서 바꾼 보유 종목을 반영했습니다'); } } catch {}
     try { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#viewP')) && await loadP()) { if (state.tab === 'p') renderP(); } } catch {}
     if (changed) { renderPosBadge(); renderTable(); renderDetail(); if (state.tab === 'pos') renderPositions(); toast('다른 기기의 주문 기록을 반영했습니다'); }
     if (state.tab === 'pos') renderSyncStatus();
@@ -4261,7 +4261,11 @@ const DEMO = (() => {
   document.addEventListener('dragover', e => e.preventDefault());
   document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) loadFiles([...e.dataTransfer.files]); });
   const redraw = () => { state.tab === 'bt' ? renderBacktest() : state.tab === 'pos' ? renderPositions() : state.tab === 'net' ? renderNet() : state.tab === 'rp' ? renderReplay(true) : renderDetail(); };
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 120); });
+  // 휴대폰 키보드가 열리면 화면 높이만 바뀌며 resize가 생김 → 폭이 바뀔 때만, 입력 중이 아닐 때만 다시 그림 (입력 폼이 닫히던 버그)
+  let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    if (innerWidth === lastW) return; lastW = innerWidth;
+    const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    redraw(); }, 120); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
   new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   function loadDemo() { const d = new Date(); const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
