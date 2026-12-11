@@ -647,7 +647,7 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
           <div class="row">
             <button type="button" id="saveAll" title="지금 목록의 매수 후보를 모두 예약 주문으로 저장">매수 후보 전부 저장</button>
             <label class="chk"><input id="fAfford" type="checkbox"> 내 시드로 살 수 있는 것만</label>
-            <input id="q" class="search" type="text" placeholder="종목 검색">
+            <input id="q" class="search" type="search" name="sy-stock-search" placeholder="종목 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           </div>
         </div>
         <div class="tablewrap">
@@ -2430,7 +2430,9 @@ const DEMO = (() => {
     }).join('');
     const em = $('empty');
     em.hidden = rows.length > 0;
-    if (!rows.length) em.innerHTML = state.fGap === 0 && state.day > 0 ? '<b>' + (state.day === 1 ? '전거래일' : '최근 5거래일') + '에 나온 신호가 없습니다.</b><br>미너비니·눌림목 신호는 조건이 까다로워 드물게 나옵니다. 신호가 없는 날은 규칙상 쉬는 날입니다.' : state.fGap === 0 ? '<b>오늘은 살 종목이 없습니다.</b><br>조건을 모두 충족한 종목이 없으면 규칙상 쉬는 날입니다. [+ 1개 부족]을 누르면 내일 후보가 될 수 있는 종목을 볼 수 있습니다.' : '조건에 맞는 종목이 없습니다.';
+    const qv = (state.q || '').trim();
+    if (!rows.length && qv) { em.innerHTML = '<b>검색어 "' + esc(qv) + '" 때문에 목록이 비어 있습니다.</b><br><button type="button" class="linkbtn" id="qClear">검색어 지우기</button>'; $('qClear').onclick = () => { $('q').value = ''; state.q = ''; renderTable(); }; }
+    else if (!rows.length) em.innerHTML = state.fGap === 0 && state.day > 0 ? '<b>' + (state.day === 1 ? '전거래일' : '최근 5거래일') + '에 나온 신호가 없습니다.</b><br>미너비니·눌림목 신호는 조건이 까다로워 드물게 나옵니다. 신호가 없는 날은 규칙상 쉬는 날입니다.' : state.fGap === 0 ? '<b>오늘은 살 종목이 없습니다.</b><br>조건을 모두 충족한 종목이 없으면 규칙상 쉬는 날입니다. [+ 1개 부족]을 누르면 내일 후보가 될 수 있는 종목을 볼 수 있습니다.' : '조건에 맞는 종목이 없습니다.';
   }
   function condRow(ok, title, sub, val) {
     return '<div class="cond"><span class="mark ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '✓' : '×') + '</span><div class="t">' + title + '<small>' + sub + '</small></div><div class="v">' + val + '</div></div>';
@@ -3003,7 +3005,7 @@ const DEMO = (() => {
       '<li>GitHub에 <b>비공개(Private)</b> 저장소 <code>samyeok-records</code>를 만듭니다 (README 추가 체크).</li>' +
       '<li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기 페이지</a>에서: 이름 아무거나 → Expiration 원하는 기간 → <b>Repository access: Only select repositories</b>에서 <code>samyeok-records</code>' + (site ? '와 <code>' + esc(site.repo) + '</code>' : '') + ' 선택 → <b>Permissions → Repository permissions</b>에서 <b>Contents: Read and write</b>' + (site ? ', <b>Actions: Read and write</b>(지금 시세 다시 받기 버튼용, 선택)' : '') + ' → Generate token → 나온 토큰을 복사합니다.</li>' +
       '<li>아래에 붙여 넣고 [연결]을 누릅니다. 다른 기기에서도 같은 토큰을 넣으면 됩니다 (토큰은 메모장 등 안전한 곳에 보관).</li></ol>' +
-      '<div class="calc"><label class="field"><span>기록 저장소 (아이디/저장소)</span><input type="text" id="ghRepo" value="' + esc(defRepo) + '" placeholder="아이디/samyeok-records"></label>' +
+      '<div class="calc"><label class="field"><span>기록 저장소 (아이디/저장소)</span><input type="text" id="ghRepo" name="sy-gh-repo" autocomplete="off" value="' + esc(defRepo) + '" placeholder="아이디/samyeok-records"></label>' +
       '<label class="field"><span>토큰</span><input type="password" id="ghToken" value="" placeholder="' + (g ? '저장됨 (바꿀 때만 입력)' : 'github_pat_로 시작') + '" autocomplete="off"></label>' +
       '<button type="button" class="primary" id="ghConnect">연결</button>' + (g ? '<button type="button" id="ghDisconnect">연결 끊기</button>' : '') + '</div>' +
       (g && site ? '<div class="qrbox"><div class="label">휴대폰도 연결하기 (토큰 다시 입력할 필요 없음)</div><p class="note">아래 [QR 보기]를 누르고 휴대폰 카메라로 찍으면 휴대폰에서 이 앱이 열리면서 바로 연결됩니다. QR에는 토큰이 들어 있으니 <b>다른 사람에게 보여 주거나 사진으로 남기지 마세요</b>.</p><div class="row"><button type="button" id="qrShow">QR 보기</button><button type="button" class="ghost" id="qrCopy">연결 링크 복사</button></div><div id="qrOut"></div></div>' : '') +
@@ -4295,6 +4297,7 @@ const DEMO = (() => {
   };
   document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) setTab(g.dataset.goto); });
   $('q').addEventListener('input', e => { state.q = e.target.value; renderTable(); });
+  $('q').value = ''; state.q = '';   // 예전에 브라우저가 자동으로 채워 둔 값 비우기
   $('tbody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr) return; state.selected = tr.dataset.s; renderTable(); renderDetail(); if (innerWidth <= 1100) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
   $('file').addEventListener('change', e => { if (e.target.files.length) loadFiles([...e.target.files]); e.target.value = ''; });
   $('demoBtn').onclick = () => { loadDemo(); toast('가상 데이터로 전환했습니다'); };
