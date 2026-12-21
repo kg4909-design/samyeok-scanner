@@ -2,8 +2,16 @@ name: 시세 업데이트
 
 on:
   schedule:
+    # GitHub 예약 실행은 몇 시간씩 늦거나 아예 빠지는 날이 있어 예비 시간을 여러 개 둠.
+    # 이미 오늘 시세를 받았으면 예비 실행은 아무것도 하지 않고 끝남.
     - cron: "50 6 * * 1-5"    # 국장: 평일 15:50 (한국시간)
-    - cron: "40 21 * * 1-5"   # 미장: 평일 미국 장 마감 후 = 한국시간 다음 날 06:40
+    - cron: "23 8 * * 1-5"    # 국장 예비 17:23
+    - cron: "17 10 * * 1-5"   # 국장 예비 19:17
+    - cron: "41 12 * * 1-5"   # 국장 예비 21:41
+    - cron: "40 21 * * 1-5"   # 미장: 미국 장 마감 후 = 한국시간 다음 날 06:40
+    - cron: "13 23 * * 1-5"   # 미장 예비 08:13
+    - cron: "37 0 * * 2-6"    # 미장 예비 09:37
+    - cron: "29 2 * * 2-6"    # 미장 예비 11:29
   workflow_dispatch:
     inputs:
       market:
@@ -37,7 +45,19 @@ jobs:
         id: m
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "50 6 * * 1-5" ]; then echo "market=KR" >> "$GITHUB_OUTPUT"; else echo "market=US" >> "$GITHUB_OUTPUT"; fi
+            case "${{ github.event.schedule }}" in
+              "50 6 * * 1-5"|"23 8 * * 1-5"|"17 10 * * 1-5"|"41 12 * * 1-5") M=KR ;;
+              *) M=US ;;
+            esac
+            # 이미 받은 시세가 충분히 새로우면 건너뜀 (meta.json의 generated는 한국시간)
+            G=$(curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data-store/data/meta.json" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('$M',{}).get('generated',''))" 2>/dev/null || true)
+            NOW=$(TZ=Asia/Seoul date +"%Y-%m-%d %H:%M"); TODAY=$(TZ=Asia/Seoul date +%Y-%m-%d)
+            if [ "$M" = "KR" ]; then NEED="$TODAY 15:40"; else NEED="$TODAY 06:00"; fi
+            if [ -n "$G" ] && [[ "$NOW" > "$NEED" ]] && [[ ! "$G" < "$NEED" ]]; then
+              echo "이미 받은 $M 시세($G)가 오늘 것이라 건너뜁니다"; echo "market=SKIP" >> "$GITHUB_OUTPUT"
+            else
+              echo "market=$M" >> "$GITHUB_OUTPUT"
+            fi
           elif [ "${{ github.event_name }}" = "push" ]; then
             echo "market=SITE" >> "$GITHUB_OUTPUT"
           else
@@ -54,20 +74,20 @@ jobs:
           fi
 
       - uses: actions/setup-python@v5
-        if: steps.m.outputs.market != 'SITE'
+        if: steps.m.outputs.market != 'SITE' && steps.m.outputs.market != 'SKIP'
         with:
           python-version: "3.12"
 
       - name: 부품 설치
-        if: steps.m.outputs.market != 'SITE'
+        if: steps.m.outputs.market != 'SITE' && steps.m.outputs.market != 'SKIP'
         run: pip install --quiet finance-datareader yfinance pandas requests lxml
 
       - name: 시세 받기
-        if: steps.m.outputs.market != 'SITE'
+        if: steps.m.outputs.market != 'SITE' && steps.m.outputs.market != 'SKIP'
         run: python scripts/fetch_data.py --market "${{ steps.m.outputs.market }}" --out site/data
 
       - name: 사이트 파일 모으기
-        if: always()
+        if: always() && steps.m.outputs.market != 'SKIP'
         run: |
           cp index.html site/
           [ -f GUIDE.html ] && cp GUIDE.html site/ || true
@@ -77,7 +97,7 @@ jobs:
           date -u +%Y-%m-%dT%H:%M:%SZ > site/data/last_run.txt
 
       - name: 시세 보관 (data-store 브랜치, 기록 1개만 유지)
-        if: always()
+        if: always() && steps.m.outputs.market != 'SKIP'
         run: |
           rm -rf /tmp/store && mkdir -p /tmp/store && cp -r site/data /tmp/store/
           cd /tmp/store
@@ -89,11 +109,11 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-store
 
       - uses: actions/configure-pages@v5
-        if: always()
+        if: always() && steps.m.outputs.market != 'SKIP'
       - uses: actions/upload-pages-artifact@v3
-        if: always()
+        if: always() && steps.m.outputs.market != 'SKIP'
         with:
           path: site
       - id: deploy
-        if: always()
+        if: always() && steps.m.outputs.market != 'SKIP'
         uses: actions/deploy-pages@v4
