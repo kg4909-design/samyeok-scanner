@@ -500,6 +500,14 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 .olines>div{display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:10px;background:var(--soft)}
 .olines span{font-size:12.5px;color:var(--muted)}.olines b{font-size:15.5px}.olines small{font-size:11.5px;color:var(--muted);line-height:1.4}
 @media (max-width:600px){.omoney{grid-template-columns:1fr 1fr}.omoney>div:nth-child(3){grid-column:1/-1}.olines{grid-template-columns:1fr 1fr}.olines>div:first-child{grid-column:1/-1}}
+.dataprog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));z-index:60;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.dataprog.fail{border-color:var(--up)}.dataprog.ok{border-color:var(--accent)}
+.dataprog .dp-top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.dataprog .dp-top b{font-size:14.5px}.dataprog .dp-top .linkbtn{font-size:13px}
+.dataprog .dp-bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.dataprog .dp-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .8s ease}
+.dataprog.fail .dp-bar i{background:var(--up)}
+body:has(#dataProg:not([hidden])) .toast{bottom:calc(110px + env(safe-area-inset-bottom,0px));z-index:70}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -512,6 +520,7 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
     <div class="status" id="status"></div>
     <button type="button" class="syncchip" id="syncChip" hidden></button>
   </header>
+  <div class="dataprog" id="dataProg" hidden></div>
 
   <div class="banner" id="demoBanner" hidden>
     <b>지금 보이는 종목과 가격은 연습용 가상 데이터입니다.</b>
@@ -550,7 +559,7 @@ button.ot-row:hover{border-color:var(--accent);background:var(--accent-soft)}
       <div class="row">
         <button type="button" id="dispatchBtn">지금 시세 다시 받기</button>
         <a class="btn" id="actionsLink" target="_blank" rel="noopener">GitHub 실행 기록 보기</a>
-        <span class="note">평일 15:50(국장)과 다음 날 06:40(미장)에 GitHub이 자동으로 받습니다. 한 번 받는 데 몇 분 걸립니다.</span>
+        <span class="note">평일 15:50(국장)과 다음 날 06:40(미장)에 GitHub이 자동으로 받습니다(GitHub 사정으로 몇 시간 늦을 수 있어 예비 시간에 다시 시도). 앱을 열었을 때 시세가 늦어 있으면 자동으로 다시 받기를 요청하고, 화면 아래에 진행률이 나옵니다.</span>
       </div>
     </div>
   </div>
@@ -4382,18 +4391,115 @@ const DEMO = (() => {
     renderJobs(st); poll(); return true;
   }
 
+  // ---------- 시세 수집 진행률 (GitHub Actions 실행 상태를 5초마다 확인) ----------
+  const prog = { timer: null, run: null, market: null, since: 0, doneAt: 0, lastId: null };
+  const EST = { KR: 200, US: 190, ALL: 400, EXTRA: 60 };   // '시세 받기' 단계 예상 시간(초), 최근 실행 기록 기준
+  async function ghPub(path) {   // 공개 저장소라 토큰이 없어도 읽을 수 있음 (토큰이 있으면 사용)
+    if (ghCfg()) { try { return await gh('GET', path); } catch {} }
+    const r = await fetch('https://api.github.com' + path, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }); return r.ok ? r.json() : null;
+  }
+  async function latestRun() {
+    const j = await ghPub('/repos/' + site.owner + '/' + site.repo + '/actions/workflows/update.yml/runs?per_page=6');
+    const runs = (j && j.workflow_runs || []).filter(r => r.event !== 'push');
+    return runs.find(r => r.status !== 'completed') || runs[0] || null;
+  }
+  function progCalc(run, steps) {
+    const now = Date.now(), t0 = Date.parse(run.run_started_at || run.created_at), el = Math.max(0, (now - t0) / 1000);
+    if (run.status === 'queued' || run.status === 'pending' || run.status === 'waiting' || run.status === 'requested') return { pct: 3, label: 'GitHub 차례를 기다리는 중 (보통 몇 초 ~ 몇 분)', el };
+    if (run.status === 'completed') return { pct: 100, label: run.conclusion === 'success' ? '끝났습니다' : '실패', el };
+    if (!steps || !steps.length) return { pct: 5, label: '준비 중', el };
+    const i = steps.findIndex(s => s.name === '시세 받기'), cur = steps.find(s => s.status === 'in_progress') || steps.find(s => s.status !== 'completed');
+    if (i < 0) return { pct: 10, label: cur ? cur.name : '진행 중', el };
+    const f = steps[i], before = steps.slice(0, i), after = steps.slice(i + 1).filter(s => !/^Post /.test(s.name));
+    const nm = { '시세 받기': '시세 받는 중', '부품 설치': '프로그램 준비', '사이트 파일 모으기': '정리', '시세 보관 (data-store 브랜치, 기록 1개만 유지)': '시세 저장', 'Run actions/deploy-pages@v4': '사이트에 올리는 중', 'Run actions/upload-pages-artifact@v3': '사이트에 올리는 중', 'Run actions/configure-pages@v5': '사이트에 올리는 중' };
+    const lab = cur ? (nm[cur.name] || '준비 중') : '마무리';
+    if (f.status === 'completed' && f.conclusion === 'skipped') return { pct: 95, label: '이미 오늘 시세가 있어 건너뜀', el };
+    if (f.status !== 'completed' && f.status !== 'in_progress') return { pct: 5 + 10 * before.filter(s => s.status === 'completed').length / Math.max(1, before.length), label: lab, el };
+    if (f.status === 'in_progress') { const fe = (now - Date.parse(f.started_at || run.run_started_at)) / 1000, est = EST[prog.market] || EST.ALL;
+      return { pct: 15 + Math.min(70, 70 * fe / est), label: lab + (fe > est ? ' (예상보다 오래 걸림 · 계속 진행 중)' : ' · 약 ' + Math.max(1, Math.round((est - fe) / 60)) + '분 남음'), el, over: fe > est }; }
+    return { pct: 85 + 14 * after.filter(s => s.status === 'completed').length / Math.max(1, after.length), label: lab, el };
+  }
+  function progRender(run, c, steps) {
+    const el = $('dataProg'); if (!el) return;
+    if (!run) { el.hidden = true; return; }
+    const fail = run.status === 'completed' && run.conclusion !== 'success', ok = run.status === 'completed' && !fail;
+    const mm = Math.floor(c.el / 60), ss = Math.round(c.el % 60), url = run.html_url;
+    const failStep = fail && steps ? (steps.find(s => s.conclusion === 'failure') || {}).name : '';
+    el.hidden = false; el.className = 'dataprog' + (fail ? ' fail' : ok ? ' ok' : '');
+    el.innerHTML = '<div class="dp-top"><b>' + (fail ? '시세 받기 실패' : ok ? '새 시세 받기 완료' : '시세 받는 중 ' + Math.round(c.pct) + '%') + '</b><span class="note">' + esc(fail ? (failStep ? '"' + failStep + '" 단계에서 멈춤' : run.conclusion === 'cancelled' ? '취소됨 (새 요청으로 대체)' : '오류') : c.label) + ' · ' + (mm ? mm + '분 ' : '') + ss + '초' + (run.event === 'schedule' ? ' · 자동 실행' : '') + '</span>' +
+      '<a class="linkbtn" href="' + esc(url) + '" target="_blank" rel="noopener">자세히</a>' + (ok || fail ? '<button type="button" class="linkbtn" id="dpClose">닫기</button>' : '') + '</div>' +
+      '<div class="dp-bar"><i style="width:' + Math.round(c.pct) + '%"></i></div>' +
+      (ok ? '<div class="note">' + (prog.reloaded ? '앱에 새 시세를 반영했습니다.' : '사이트에 올라가는 데 1~2분 더 걸릴 수 있습니다. 곧 자동으로 바뀝니다.') + '</div>' : '') +
+      (fail && run.conclusion !== 'cancelled' ? '<div class="note">시세 자체는 저장됐을 수 있습니다. [지금 시세 다시 받기]를 한 번 더 누르거나 잠시 뒤 다시 열어 보세요.</div>' : '');
+    const x = $('dpClose'); if (x) x.onclick = () => { el.hidden = true; prog.closedId = run.id; };
+  }
+  async function progTick() {
+    clearTimeout(prog.timer);
+    let run = null, steps = null;
+    try { run = await latestRun(); } catch {}
+    if (run && run.status !== 'completed') {
+      try { const j = await ghPub('/repos/' + site.owner + '/' + site.repo + '/actions/runs/' + run.id + '/jobs'); steps = j && j.jobs && j.jobs[0] ? j.jobs[0].steps : null; } catch {}
+      if (prog.lastId !== run.id) { prog.lastId = run.id; if (Date.now() - prog.since > 120000) prog.market = run.event === 'schedule' ? (new Date(run.created_at).getUTCHours() < 15 && new Date(run.created_at).getUTCHours() >= 5 ? 'KR' : 'US') : 'ALL'; }
+      prog.wasActive = true; prog.reloaded = false;
+      progRender(run, progCalc(run, steps), steps);
+      prog.timer = setTimeout(progTick, 5000); return;
+    }
+    if (run && prog.wasActive && run.id === prog.lastId) {   // 방금 끝남
+      prog.wasActive = false;
+      if (run.conclusion !== 'success') { try { const j = await ghPub('/repos/' + site.owner + '/' + site.repo + '/actions/runs/' + run.id + '/jobs'); steps = j && j.jobs && j.jobs[0] ? j.jobs[0].steps : null; } catch {} }
+      progRender(run, progCalc(run, steps), steps);
+      if (run.conclusion === 'success') { for (const w of [20000, 60000, 120000]) setTimeout(async () => { if (prog.reloaded) return; const before = JSON.stringify(pages.meta); await pagesPoll(); if (JSON.stringify(pages.meta) !== before) { prog.reloaded = true; progRender(run, progCalc(run, null), null); } }, w); }
+      return;
+    }
+    if (prog.since && Date.now() - prog.since < 90000) { progRender({ status: 'queued', created_at: new Date(prog.since).toISOString(), html_url: 'https://github.com/' + site.owner + '/' + site.repo + '/actions' }, { pct: 2, label: '요청을 보냈습니다. GitHub이 실행을 시작하기를 기다리는 중', el: (Date.now() - prog.since) / 1000 }, null); prog.timer = setTimeout(progTick, 4000); return; }
+    if (!(prog.closedId && run && prog.closedId === run.id) && $('dataProg') && !$('dataProg').classList.contains('ok') && !$('dataProg').classList.contains('fail')) $('dataProg').hidden = true;
+  }
+  function progActive() { return !!prog.wasActive || (prog.since && Date.now() - prog.since < 90000); }
+  async function requestData(market, auto) {
+    const g = ghCfg(); if (!g) return false;
+    try { const r = await latestRun(); if (r && r.status !== 'completed') { prog.lastId = r.id; prog.wasActive = true; progTick(); if (!auto) toast('이미 시세를 받고 있습니다. 위 진행률을 보세요'); return true; } } catch {}
+    await gh('POST', '/repos/' + site.owner + '/' + site.repo + '/actions/workflows/update.yml/dispatches', { ref: 'main', inputs: { market } });
+    prog.since = Date.now(); prog.market = market; prog.closedId = null; prog.lastId = null; prog.wasActive = false;
+    setTimeout(progTick, 3000); progTick(); return true;
+  }
+  // 시세가 늦었는지: 국장은 평일 16:30 이후 그날 종가, 미장은 화~토 07:30 이후 전날 종가가 있어야 함 (공휴일은 고려하지 않음 → 하루 한 번만 자동 요청)
+  function expectedDates() {
+    const k = new Date(Date.now() + 9 * 3600e3), hm = k.getUTCHours() * 60 + k.getUTCMinutes(), d = k.getUTCDay(), ymd = x => x.toISOString().slice(0, 10);
+    const back = (x, n) => new Date(x.getTime() - n * 864e5);
+    let kr = k; if (d === 0) kr = back(k, 2); else if (d === 6) kr = back(k, 1); else if (hm < 16 * 60 + 30) kr = back(k, d === 1 ? 3 : 1);
+    let us = back(k, 1), ud = us.getUTCDay(); if (hm < 7 * 60 + 30) { us = back(k, 2); ud = us.getUTCDay(); }
+    if (ud === 0) us = back(us, 2); else if (ud === 6) us = back(us, 1);
+    return { KR: ymd(kr), US: ymd(us) };
+  }
+  function lastBar(m) { let mx = ''; for (const s of state.stocks) if (s.market === m && s.bars.length) { const d = s.bars[s.bars.length - 1][0]; if (d > mx) mx = d; } return mx; }
+  async function autoRefresh() {
+    if (!site || !ghCfg() || state.source !== 'pages') return;
+    const ex = expectedDates(), stale = ['KR', 'US'].filter(m => { const lb = lastBar(m); return lb && lb < ex[m]; });
+    if (!stale.length) return;
+    const key = stale.map(m => m + ex[m]).join(','); if (store.get('autoDisp', '') === key) return;
+    store.set('autoDisp', key);
+    try { if (await requestData(stale.length === 2 ? 'ALL' : stale[0], true)) toast((stale.map(m => m === 'KR' ? '국장' : '미장').join('·')) + ' 시세가 늦어 자동으로 다시 받기를 요청했습니다'); } catch {}
+  }
   // ---------- GitHub 사이트 모드 (시세는 GitHub Actions가 매일 수집) ----------
   const pages = { meta: null, timer: null, waiting: false };
-  async function fetchMeta() { const r = await fetch('data/meta.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  const RAW = () => 'https://raw.githubusercontent.com/' + site.owner + '/' + site.repo + '/data-store/data/';
+  pages.base = { KR: 'data/', US: 'data/' };
+  async function fetchMeta() {
+    const r = await fetch('data/meta.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const m = await r.json();
+    // 사이트 올리기(배포)만 실패한 날: 저장소(data-store)에 더 새 시세가 있으면 그걸 씀
+    pages.base = { KR: 'data/', US: 'data/' };
+    try { const q = await fetch(RAW() + 'meta.json?t=' + Date.now(), { cache: 'no-store' }); if (q.ok) { const rm = await q.json(); for (const k of ['KR', 'US']) if (rm[k] && rm[k].generated && (!m[k] || String(rm[k].generated) > String(m[k].generated || ''))) { m[k] = rm[k]; pages.base[k] = RAW(); } } } catch {}
+    return m;
+  }
   async function loadPagesData() {
     const stocks = [], idx = {}, rt = {};
     for (const m of ['KR', 'US']) {
       const info = pages.meta && pages.meta[m]; if (!info) continue;
-      try { const r = await fetch('data/' + m + '.json?v=' + encodeURIComponent(info.generated || ''), { cache: 'no-store' }); if (!r.ok) continue; const d = await r.json();
+      try { const r = await fetch((pages.base[m] || 'data/') + m + '.json?v=' + encodeURIComponent(info.generated || ''), { cache: 'no-store' }); if (!r.ok) continue; const d = await r.json();
         for (const x of d.stocks) stocks.push({ symbol: String(x.symbol), name: x.name, market: m, bars: normBars(x.bars) }); if (d.index && d.index.bars) idx[m] = { name: d.index.name, bars: normBars(d.index.bars) }; if (d.rate && d.rate.monthly) rt[m] = d.rate; } catch {}
     }
     if (!stocks.length) return false;
-    try { const r = await fetch('data/SOXL.json?t=' + encodeURIComponent((pages.meta && pages.meta.US && pages.meta.US.generated) || Date.now()), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j && j.bars && j.bars.length) state.soxl = j; } } catch {}
+    try { const r = await fetch((pages.base.US || 'data/') + 'SOXL.json?t=' + encodeURIComponent((pages.meta && pages.meta.US && pages.meta.US.generated) || Date.now()), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j && j.bars && j.bars.length) state.soxl = j; } } catch {}
     try { const r = await fetch('data/EXTRA.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); state.extra = (j.stocks || []).map(x => ({ symbol: String(x.symbol), name: x.name, market: x.market, bars: normBars(x.bars) })); state.extraGen = j.generated; } } catch {}
     state.rate = rt; state.index = idx; state.stocks = cleanUniverse(stocks); state.source = 'pages'; state.selected = null; state.bt = {};
     return true;
@@ -4418,13 +4524,16 @@ const DEMO = (() => {
     $('dispatchBtn').onclick = async () => {
       const g = ghCfg(), url = 'https://github.com/' + site.owner + '/' + site.repo + '/actions/workflows/update.yml';
       if (!g) { toast('[매매일지]에서 GitHub에 먼저 연결하거나, 열리는 GitHub 화면에서 Run workflow를 누르세요'); window.open(url, '_blank', 'noopener'); return; }
-      try { await gh('POST', '/repos/' + site.owner + '/' + site.repo + '/actions/workflows/update.yml/dispatches', { ref: 'main', inputs: { market: 'ALL' } }); pages.waiting = true; renderPagesJobs(); toast('시세 수집을 요청했습니다. 몇 분 뒤 자동으로 반영됩니다'); clearTimeout(pages.timer); pages.timer = setTimeout(pagesPoll, 60000); }
+      try { await requestData('ALL'); pages.waiting = true; renderPagesJobs(); clearTimeout(pages.timer); pages.timer = setTimeout(pagesPoll, 60000); }
       catch (e) { toast('요청 실패(' + e.message + '). 토큰에 ' + site.repo + ' Actions 권한이 없으면 GitHub 화면에서 Run workflow를 누르세요'); window.open(url, '_blank', 'noopener'); }
     };
     try { pages.meta = await fetchMeta(); } catch { pages.meta = null; }
     renderPagesJobs();
     pages.timer = setTimeout(pagesPoll, 300000);
-    return await loadPagesData();
+    const ok = await loadPagesData();
+    progTick(); setTimeout(autoRefresh, 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { progTick(); setTimeout(autoRefresh, 2000); } });
+    return ok;
   }
 
   (async () => {
