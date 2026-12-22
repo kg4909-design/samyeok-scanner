@@ -1591,7 +1591,7 @@ const ENGINE = (() => {
       if (S.breakeven && be && stop < tr.fill) stop = tr.fill;
       if (ind.l[j] <= stop) { const nh = sc.filter(z => z.hitDate).length; hit = ['stop', D(j) + ' 저가가 그날 손절가(' + stop + ') 아래로 내려갔습니다. 감시주문이 걸려 있었다면 ' + (nh ? '남은 수량이 모두 팔렸을 가능성이 큽니다 (그 전에 ' + nh + '차 익절가까지 닿았으니 그 몫은 익절로 기록하세요).' : '전량 팔렸을 가능성이 큽니다.')]; break; }
       if (sc.length && !(tr.entryType === 'limit' && j === fi && ind.o[j] > tr.fill)) { for (const z of sc) if (!z.hitDate && ind.h[j] >= z.px) z.hitDate = D(j); if (sc.every(z => z.hitDate)) { hit = ['tp', D(j) + ' 고가가 마지막 익절가(' + sc.at(-1).px + ')에 닿았습니다. 분할 익절 주문이 걸려 있었다면 모두 팔렸을 가능성이 큽니다.']; break; } }
-      if (isFinite(tr.tp1) && ind.h[j] >= tr.tp1) { hit = ['tp', D(j) + ' 고가가 익절가에 닿았습니다. 전량 매도 대상입니다.']; break; }
+      if ((tr.tp1 > 0) && ind.h[j] >= tr.tp1) { hit = ['tp', D(j) + ' 고가가 익절가에 닿았습니다. 전량 매도 대상입니다.']; break; }
       if (S.breakeven && ind.h[j] >= tr.fill * S.breakeven) be = true;
       if (S.exitClose && S.exitClose(ind, j)) { hit = ['tp', D(j) + ' ' + S.exitText + ' → 다음 거래일 시가에 남은 수량을 모두 매도할 차례입니다.']; break; }
       if (S.cap && j - fi + 1 >= S.cap) { hit = ['time', '보유 ' + S.cap + '거래일이 지났습니다. 남은 수량을 정리하세요.']; break; }
@@ -1812,7 +1812,7 @@ const ENGINE = (() => {
     const add = (lv, text, act) => res.alerts.push({ lv, text, act });
     if (!tr.stage) {
       let s = -1, p = -1;
-      for (let j = fi; j <= L; j++) { if (s < 0 && ind.l[j] <= tr.sl) s = j; if (p < 0 && isFinite(tr.tp1) && ind.h[j] >= tr.tp1) p = j; }
+      for (let j = fi; j <= L; j++) { if (s < 0 && ind.l[j] <= tr.sl) s = j; if (p < 0 && (tr.tp1 > 0) && ind.h[j] >= tr.tp1) p = j; }
       if (s >= 0 && (p < 0 || s <= p)) add('stop', D(s) + ' 저가 ' + ind.l[s] + '가 손절가 아래로 내려갔습니다. 감시주문이 걸려 있었다면 전량 팔렸을 가능성이 큽니다.' + (s === p ? ' (같은 날 익절가도 닿았지만 순서를 알 수 없어 손절로 봅니다)' : ''), 'stop');
       else if (p >= 0 && tr.exit === 'target') add('tp', D(p) + ' 고가가 익절가(+2R)에 닿았습니다. 전량 매도 대상입니다. 팔렸다면 [매도 기록]을 누르세요.', 'sell');
       else if (p >= 0) add('tp', D(p) + ' 고가가 1차 익절가에 닿았습니다. 절반이 팔렸다면 기록하고, 남은 수량의 손절가를 산 가격으로 올리세요.', 'tp1');
@@ -2216,14 +2216,18 @@ const DEMO = (() => {
     const stop = ENGINE.floorPx(m, tk && isFinite(tk.stopNow) ? tk.stopNow : tr.sl);
     const tps = [];
     if (tr.scale) { let acc = 0; tr.scale.forEach((z, i) => { if (!(z.q > 0)) return; acc += z.q; if ((tr.sold || 0) + 1e-9 < acc) tps.push(P(z.px) + (tk && tk.scale && tk.scale[i] && tk.scale[i].hitDate ? ' (도달)' : '')); }); }
-    else if (isFinite(tr.tp1) && !tr.stage) tps.push(P(tr.tp1));
-    else if (isFinite(tr.tp2) && tr.stage) tps.push(P(tr.tp2));
+    else if ((tr.tp1 > 0) && !tr.stage) tps.push(P(tr.tp1));
+    else if ((tr.tp2 > 0) && tr.stage) tps.push(P(tr.tp2));
     const a = tk && !tk.waiting ? tk.alerts.find(x => ['stop', 'tp', 'time'].includes(x.lv) || x.act === 'sell') : null;
     const last = tk ? tk.last : null, pct = last ? (last / tr.fill - 1) * 100 : null;
     const be = tk && tk.be && Math.abs(stop - tr.fill) < 1e-9;
     return { name: m === 'KR' ? tr.name : tr.symbol, m, fill: P(tr.fill), last: last ? P(last) : '–', pct, stop: P(stop), be, stopPct: (stop / tr.fill - 1) * 100,
       tp: tps.join(' · '), exit: Sx && Sx.exitText ? Sx.exitText + '하면 다음 날 시가 매도' : '', qty: fmtQ(remQty(tr), remQty(tr) % 1 !== 0) + '주',
-      status: !st ? '시세 없음' : tk && tk.waiting ? '체결일 시세 대기' : a ? (a.lv === 'stop' ? '손절가 도달 → 매도' : a.lv === 'time' ? '보유 기간 끝 → 매도' : '매도 조건 도달 → 다음 날 매도') + (/^\d{4}-\d{2}-\d{2}/.test(a.text) ? ' (' + a.text.slice(5, 10).replace('-', '/') + ')' : '') : '보유 유지', hit: !!a, date: tk && tk.lastDate };
+      status: !st ? '시세 없음' : tk && tk.waiting ? '체결일 시세 대기' : a ? (() => { const d = /^\d{4}-\d{2}-\d{2}/.test(a.text) ? a.text.slice(5, 10).replace('-', '/') : '';
+        return a.lv === 'stop' ? (d ? d + ' 장중 ' : '') + '손절가에 닿음 → 감시주문이 걸려 있었다면 이미 팔림. 안 팔렸으면 다음 거래일 장 시작 때 시장가 매도'
+          : a.lv === 'time' ? '보유 기간 끝 → 다음 거래일 장 시작 때 시장가 매도'
+          : /익절가/.test(a.text) ? (d ? d + ' ' : '') + '익절가에 닿음 → 지정가 매도가 걸려 있었다면 팔렸는지 확인'
+          : (d ? d + ' 종가로 ' : '') + '청산 조건 충족 → 다음 거래일 장 시작 때 시장가 매도'; })() : '보유 유지 · 할 일 없음', hit: !!a, date: tk && tk.lastDate };
   }
   function holdTable(list) {
     if (!list.length) return '';
@@ -2233,7 +2237,10 @@ const DEMO = (() => {
         '<td class="r num"><b class="c-down">' + h.stop + '</b><br><span class="note">' + (h.be ? '본전' : (h.stopPct >= 0 ? '+' : '') + fmtN(h.stopPct, 1) + '%') + '</span></td>' +
         '<td>' + (h.tp ? '익절 지정가 <b class="c-up">' + h.tp + '</b><br>' : '') + (h.exit ? '<span class="note">' + esc(h.exit) + '</span>' : (h.tp ? '' : '–')) + '</td>' +
         '<td>' + (h.hit ? '<b class="c-up">' + h.status + '</b>' : h.status) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<div class="note">손절 감시가는 오늘 종가 기준으로 다시 계산한 값입니다(본전 손절·추적 손절 반영). 증권사에 이 가격으로 손절 감시주문(자동 매도)을, 익절 지정가에는 지정가 매도를 걸어 두세요. 상태가 "도달"이면 다음 거래일에 매도하세요.</div>';
+      '<div class="note holdhow"><b>이렇게 하세요</b><br>① <b>손절 감시가</b>: 증권사 앱의 <b>스탑로스(감시) 주문</b>에 이 가격을 넣어 두세요. 장중에 주가가 이 가격 이하로 내려가면 그때 자동으로 <b>시장가 매도</b>됩니다. 안 내려가면 아무 일도 없고, 값이 바뀐 날만 고치면 됩니다.' +
+      '<br>② <b>익절 지정가</b>(있을 때만): 그 가격에 <b>지정가 매도</b>를 걸어 두면 닿는 순간 팔립니다.' +
+      '<br>③ <b>청산 기준</b>(예: 종가가 50일선 아래): 장 마감 뒤 이 앱이 확인해서 상태 칸에 "청산 조건 충족"으로 알려 줍니다. 그때만 <b>다음 거래일 장 시작 때 시장가로</b> 파세요. 미리 걸어 둘 주문은 없습니다.' +
+      '<br>상태가 <b>"보유 유지 · 할 일 없음"</b>이면 ① 감시주문만 그대로 두면 됩니다.</div>';
   }
   // ---------- 오늘 할 일 (보유 점검 → 체결 확인 → 새로 살 종목) ----------
   function orderLine(r) {
@@ -3355,7 +3362,7 @@ const DEMO = (() => {
       const isSplitT = !['target', 'time5', 'time20', 'custom'].includes(tr.exit), Qr = fmtQ(rq, rq % 1 !== 0) + '주', Sx = S[tr.strat];
       const orders = tr.exit === 'custom'
         ? [['손절 감시주문 · 오늘 저녁 이 값으로', P(ENGINE.floorPx(m, tk && isFinite(tk.stopNow) ? tk.stopNow : tr.sl)), '전량 ' + Qr + (Sx && Sx.trailText ? ' · 매일 ' + Sx.trailText + '로 갱신' : ''), 'down']]
-          .concat(isFinite(tr.tp1) ? [['익절 감시주문', P(tr.tp1), '전량 ' + Qr, 'up']] : [])
+          .concat((tr.tp1 > 0) ? [['익절 감시주문', P(tr.tp1), '전량 ' + Qr, 'up']] : [])
           .concat(tr.scale ? (() => { let acc = 0; return tr.scale.map((z, i) => { if (!(z.q > 0)) return null; acc += z.q; const done = (tr.sold || 0) + 1e-9 >= acc, hitD = tk && tk.scale && tk.scale[i] && tk.scale[i].hitDate;
             return [(i + 1) + '차 익절 지정가 (+' + z.pct + '%)', P(z.px), done ? '팔림 (기록됨)' : fmtQ(z.q, z.q % 1 !== 0) + '주' + (hitD ? ' · ' + hitD.slice(5) + ' 도달' : ''), done ? '' : 'up']; }).filter(Boolean); })() : [])
           .concat(Sx && Sx.exitText ? [['종가 확인', Sx.exitText + '하면', '다음 날 시가 매도', 'up']] : [])
